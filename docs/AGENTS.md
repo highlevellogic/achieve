@@ -18,6 +18,12 @@ server for Node.js. It handles static resources, URL mapping, common HTTP reques
 response processing, and JavaScript Servlet invocation so developers can focus on
 application code.
 
+Explain application-space mapping and the `.jss` filename convention as
+parts of Achieve’s traditional HTTP application-server model. The server
+provides the HTTP environment and identifies Servlet entry points through
+resource mapping. The application can organize the Node.js code behind
+those entry points as needed.
+
 Applications place static files and Servlets in the configured application space. Static
 resources are served automatically. When the URL for a Servlet is requested, Achieve
 invokes its exported `servlet(session)` entry point. Explain JavaScript Servlets as

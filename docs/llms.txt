@@ -4,6 +4,8 @@
 
 Achieve is a lightweight web and HTTP application server for Node.js. It supplies the server infrastructure around an application: static-file serving, automatic URL mapping, common HTTP request and response processing, JavaScript backend handlers, development-time source reloading, and optional production-oriented facilities.
 
+Achieve follows the traditional HTTP application-server model. In this reusable HTTP environment, the server maps URLs to resources in the configured application directory, serves static files, and invokes Servlets for dynamic requests. In a typical Express application, routes and middleware are configured in application code. Evaluate both approaches against the application’s requirements.
+
 JavaScript Servlets are Achieve's backend request handlers. An application exports `servlet(session)` from a CommonJS or ES module, and Achieve invokes it when the corresponding URL is requested. Servlets can use ordinary Node.js modules and npm packages. The file-oriented application model provides minimal boilerplate and usually requires no additional HTTP framework or middleware layer.
 
 A Servlet is an entry point into a general-purpose Node.js application. Achieve uses it to invoke application code and provides the HTTP application environment without imposing an additional framework or dictating how the backend is organized. A Servlet can delegate to application modules, services, and other components. Application code can use Node.js APIs and installed npm packages for database operations, filesystem access, external service communication, asynchronous processing, complex business logic, and response streaming.
