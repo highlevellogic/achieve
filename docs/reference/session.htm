@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Achieve v3 - The Servlet Session Object</title>
+<title>Servlet Session API Reference — Achieve</title>
 <meta name="description" content="Achieve servlet session object reference: request and response objects, parsed parameters, module loading, response completion, and application paths.">
 <style>
 body { margin:0; padding:0; background-color:lightblue; font-family:Arial,sans-serif; }
@@ -60,6 +60,7 @@ session.dirPath
 session.appPath
 // root of the application space</code></pre>
 
+<section>
 <h2>session.params</h2>
 
 <p><code>session.params</code> contains request parameters that achieve has parsed for the servlet.</p>
@@ -71,13 +72,17 @@ session.appPath
 <p>For compatibility, a POST request without a <code>Content-Type</code> is treated as <code>application/x-www-form-urlencoded</code> and produces a server warning.</p>
 
 <p>For request data that achieve does not parse, use <code>session.request</code> directly.</p>
+</section>
 
+<section>
 <h2>session.request</h2>
 
 <p><code>session.request</code> is the complete Node.js HTTP request object for the current request.</p>
 
 <p>Use <code>session.request</code> when application code needs request information or processing beyond achieve's convenience handling.</p>
+</section>
 
+<section>
 <h2>session.response</h2>
 
 <p><code>session.response</code> is the complete Node.js HTTP response object for the current request.</p>
@@ -85,7 +90,9 @@ session.appPath
 <p>Use <code>session.response</code> to set headers, status information, or otherwise work directly with the response.</p>
 
 <p>Normally, achieve completes the response after the servlet returns its result. Set <code>session.autoEnd</code> to <code>false</code> when application code needs to take responsibility for completing the response.</p>
+</section>
 
+<section>
 <h2>session.autoEnd</h2>
 
 <p><code>session.autoEnd</code> is a Boolean property that controls who is responsible for completing a normal HTTP response.</p>
@@ -106,7 +113,9 @@ session.appPath
     session.response.write("Hello ");
     session.response.end("World!");
 }</code></pre>
+</section>
 
+<section>
 <h2>session.load()</h2>
 
 <p><code>session.load()</code> loads additional backend JavaScript modules within achieve's servlet processing mechanisms.</p>
@@ -126,13 +135,17 @@ session.load("helper.jss.cjs");</code></pre>
 <p>In development mode, modules loaded with <code>session.load()</code> are reloaded when their files change. In production mode, loaded modules are cached for efficient repeated use.</p>
 
 <p>Errors raised while loading or using a module receive achieve's servlet error processing when they propagate through the managed servlet invocation or its returned Promise.</p>
+</section>
 
+<section>
 <h2>session.dirPath</h2>
 
 <p><code>session.dirPath</code> is the directory containing the currently executing servlet.</p>
 
 <p>Relative filenames passed to <code>session.load()</code> are resolved from this directory.</p>
+</section>
 
+<section>
 <h2>session.appPath</h2>
 
 <p><code>session.appPath</code> is the root of the application space.</p>
@@ -140,6 +153,7 @@ session.load("helper.jss.cjs");</code></pre>
 <p>Unlike <code>session.dirPath</code>, it does not change according to the location of the current servlet. It provides a stable reference to the application space configured with <code>setAppPath()</code>.</p>
 
 <p>Application code can also use <code>session.appPath</code> when it needs to locate resources deliberately kept outside the HTTP-accessible application space.</p>
+</section>
 
 </main>
 <footer>

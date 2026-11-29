@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Achieve v3 - HTTP Methods</title>
+<title>Node.js HTTP Methods and Custom Handlers — Achieve</title>
 <meta name="description" content="Achieve HTTP methods reference: GET, HEAD, POST, OPTIONS, CORS preflight requests, and registering servlet handlers for additional methods.">
 <style>
 body { margin:0; padding:0; background-color:lightblue; font-family:Arial,sans-serif; }
@@ -34,6 +34,7 @@ footer { padding:1.5% 5%; box-sizing:border-box; border-top:solid blue thick; }
 
 <h1>HTTP Methods</h1>
 
+<section>
 <h2>Standard HTTP methods</h2>
 
 <p>Achieve provides built-in handling for <code>GET</code>, <code>HEAD</code>, <code>POST</code>, and <code>OPTIONS</code>.</p>
@@ -53,7 +54,9 @@ footer { padding:1.5% 5%; box-sizing:border-box; border-top:solid blue thick; }
 <h3>OPTIONS</h3>
 
 <p>Achieve handles OPTIONS automatically without invoking a servlet. It returns <code>204 No Content</code> with an <code>Allow</code> header listing the built-in methods and any registered additional methods.</p>
+</section>
 
+<section>
 <h2>OPTIONS and CORS</h2>
 
 <p>An ordinary OPTIONS request returns the methods supported by the server. When a request includes both <code>Origin</code> and <code>Access-Control-Request-Method</code>, Achieve treats it as a CORS preflight request and applies the configured CORS policy to the requested resource.</p>
@@ -61,7 +64,9 @@ footer { padding:1.5% 5%; box-sizing:border-box; border-top:solid blue thick; }
 <p>An approved preflight returns <code>204 No Content</code> with <code>Allow</code>, <code>Access-Control-Allow-Origin</code>, <code>Access-Control-Allow-Methods</code>, and <code>Access-Control-Allow-Headers</code>. A cross-origin request without matching permission is refused with <code>403</code>. See <a href="config.htm#allowOrigins"><code>allowOrigins()</code></a> for CORS configuration.</p>
 
 <p><code>OPTIONS *</code> is a server-wide capability request. It returns <code>204 No Content</code> and the <code>Allow</code> header without performing resource lookup or CORS-policy matching.</p>
+</section>
 
+<section>
 <h2>Registering additional methods</h2>
 
 <p><code>setAppPath()</code> must select the application space before an additional method is registered. Register one servlet handler for the method:</p>
@@ -83,6 +88,7 @@ footer { padding:1.5% 5%; box-sizing:border-box; border-top:solid blue thick; }
 };</code></pre>
 
 <p>The handler is selected by HTTP method, not by requested URL. Registering <code>DELETE</code> does not create separate URL-specific DELETE routes: every DELETE request is sent to the registered DELETE handler.</p>
+</section>
 
 <h2>Registered-method behavior</h2>
 

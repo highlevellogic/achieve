@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Achieve v3 - Routing</title>
+<title>URL Routing and Application Space — Achieve</title>
 <meta name="description" content="Achieve routing reference: map request URLs within the application space using automatic routing, exact route maps, and longest-prefix subtree maps.">
 <style>
 body { margin:0; padding:0; background-color:lightblue; font-family:Arial,sans-serif; }
@@ -35,6 +35,7 @@ footer { padding:1.5% 5%; box-sizing:border-box; border-top:solid blue thick; }
 
 <p>achieve automatically routes requests to resources within your application. The directory tree containing those resources is the application space.</p>
 
+<section>
 <h2>Security</h2>
 
 <p>The application space is also the boundary for resources accessible through HTTP requests. Achieve restricts HTTP request path resolution to resources within the application space.</p>
@@ -42,7 +43,9 @@ footer { padding:1.5% 5%; box-sizing:border-box; border-top:solid blue thick; }
 <p>Servlets are not restricted to the application space. They can access resources elsewhere on the server using normal Node.js file-system operations.</p>
 
 <pre><code>let private = path.resolve(session.appPath, "../private");</code></pre>
+</section>
 
+<section>
 <h2>Application space</h2>
 
 <p>Default routing is established with mandatory <code>setAppPath()</code>. <code>setAppPath()</code> sets the location of the application space. It can be located anywhere accessible to the server.</p>
@@ -58,7 +61,9 @@ footer { padding:1.5% 5%; box-sizing:border-box; border-top:solid blue thick; }
 <p>TIP: To create a refactoring-friendly private area, reached only from your servlets, use the <code>session.appPath</code> parameter in the servlet.</p>
 
 <pre><code>let private = path.resolve(session.appPath, "../private");</code></pre>
+</section>
 
+<section>
 <h2>Custom Routing</h2>
 
 <p>achieve provides three levels of control over routing: the location of the application space, individual asset mappings, and subtree mappings. Custom routing is configured in the server startup file using <code>setAppPath()</code>, <code>setRouteMap()</code>, and <code>setPathMap()</code>.</p>
@@ -127,6 +132,7 @@ footer { padding:1.5% 5%; box-sizing:border-box; border-top:solid blue thick; }
 <p>The mapped resource may be a static file, JavaScript Servlet, or another resource type supported by achieve. Routing does not require a different application programming model.</p>
 
 <p>The original request URL remains the public URL requested by the client. Application code can therefore continue to use the request information supplied through <code>session.request</code>.</p>
+</section>
 
 </main>
 <footer>

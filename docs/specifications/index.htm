@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Achieve 3.1.0 technical specifications for Node.js 24.22.2, with focused HTTP standards and implementation articles plus complete conformance assessment records.">
+<meta name="description" content="Explore Achieve 3.1.0 feature and HTTP specifications, RFC assessments, and known limits for the qualified Node.js 24.22.2 runtime.">
 <meta name="dcterms.created" content="2026-11-05">
 <meta name="dcterms.modified" content="2026-11-06">
-<title>Achieve Technical Specifications</title>
+<title>Achieve HTTP Specifications and Conformance Evidence</title>
 <style>
 body { margin:0; padding:0; background-color:lightblue; font-family:Arial,sans-serif; color:#18283b; }
 header img { width:100%; display:block; }
@@ -62,6 +62,7 @@ footer { padding:1.5% 5%; box-sizing:border-box; border-top:solid blue thick; }
 <h2 id="technical-specifications">Technical Specifications</h2>
 <p>Focused specifications explain what a protocol feature requires, how Achieve and its qualified Node.js runtime implement it, how the behavior is verified, and which limitations remain. They are the primary entry point for readers interested in Achieve's HTTP behavior.</p>
 
+<section>
 <h2 id="http-standards">HTTP Standards</h2>
 
 <h3>RFC 9110 — HTTP Semantics</h3>
@@ -105,7 +106,9 @@ footer { padding:1.5% 5%; box-sizing:border-box; border-top:solid blue thick; }
 <li><a href="http_standards/http2_flow_control.html">HTTP/2 Flow Control</a> — connection and stream windows, DATA accounting, WINDOW_UPDATE, SETTINGS, and runtime limitations.</li>
 <li><a href="http_standards/http2_request_fields.html">HTTP/2 Request Fields</a> — pseudo-header ordering and presence, lowercase names, prohibited fields, and malformed-request handling.</li>
 </ul>
+</section>
 
+<section>
 <h2 id="achieve-features">Achieve Features</h2>
 <p>Implementation articles describe stable Achieve facilities without forcing them into a standards-audit structure.</p>
 <ul class="compact">
@@ -124,7 +127,9 @@ footer { padding:1.5% 5%; box-sizing:border-box; border-top:solid blue thick; }
 <li><a href="features/static_compression.html">Static Compression</a> — asynchronous artifact generation, representation selection, freshness, reuse, and protected cache storage.</li>
 <li><a href="features/request_input.html">Request Input</a> — query parameters, buffered POST parsing, size limits, streaming, and application responsibilities.</li>
 </ul>
+</section>
 
+<section>
 <h2 id="conformance-assessment">Conformance Assessment</h2>
 <p>The assessment records Achieve 3.1.0 as an HTTP origin server on the specifically qualified Node.js 24.22.2 runtime. It covers <a href="https://www.rfc-editor.org/rfc/rfc9110.html">RFC 9110</a>, <a href="https://www.rfc-editor.org/rfc/rfc9111.html">RFC 9111</a>, <a href="https://www.rfc-editor.org/rfc/rfc9112.html">RFC 9112</a>, and <a href="https://www.rfc-editor.org/rfc/rfc9113.html">RFC 9113</a>. Runtime-owned behavior remains part of the assessed endpoint while responsibility is recorded separately.</p>
 <ul class="compact">
@@ -142,6 +147,7 @@ footer { padding:1.5% 5%; box-sizing:border-box; border-top:solid blue thick; }
 <li><a href="rfc9112.html">RFC 9112 — HTTP/1.1</a> (42 requirements)</li>
 <li><a href="rfc9113.html">RFC 9113 — HTTP/2</a> (62 requirements)</li>
 </ul>
+</section>
 
 </main>
 <footer>

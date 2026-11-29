@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Achieve v3 - Starting the server</title>
+<title>Start the Achieve Server on Node.js</title>
 <meta name="description" content="Learn to start Achieve with CommonJS or ESM, set the application space, and configure HTTP, HTTPS, HTTP/2, ports, and multiple listeners.">
 <style>
 body { margin:0; padding:0; background-color:lightblue; font-family:Arial,sans-serif; }
@@ -40,6 +40,7 @@ Achieve restricts HTTP request path resolution to resources within the applicati
 
 <p>Optional configuration settings appear after <code>setAppPath()</code>. Details on configuration options are given in the <a href="../reference/config.htm">configuration reference</a>.</p>
 
+<section>
 <h2>HTTP</h2>
 
 <p>In CommonJS:</p>
@@ -61,7 +62,9 @@ achieve.listen(port);   // port defaults to 80</code></pre>
 <p>From that directory, run <code>node start</code> for CommonJS or <code>node start.mjs</code> for ESM.</p>
 
 <p>You should see the startup message from achieve. The server is then running.</p>
+</section>
 
+<section>
 <h2>HTTPS</h2>
 
 <pre><code>const options = {
@@ -71,7 +74,9 @@ achieve.listen(port);   // port defaults to 80</code></pre>
 };
 
 achieve.slisten(options);</code></pre>
+</section>
 
+<section>
 <h2>HTTP/2 with TLS</h2>
 
 <pre><code>const options = {
@@ -81,18 +86,23 @@ achieve.slisten(options);</code></pre>
 };
 
 achieve.listen2(options);</code></pre>
+</section>
 
+<section>
 <h2>HTTP/2 without TLS</h2>
 
 <pre><code>achieve.listen2(port); // port defaults to 80</code></pre>
 
 <p>HTTPS and HTTP/2 with TLS require a private key and certificate. For HTTPS, <code>httpsPort</code> specifies the port. For HTTP/2 with TLS, <code>http2Port</code> specifies the port. In both cases, the port defaults to 443 when omitted.</p>
+</section>
 
+<section>
 <h2>Multiple listeners</h2>
 
 <p>You can start more than one listener in the same startup file, so long as each uses its own available port. The listeners share the same achieve configuration and application space.</p>
 
 <p>For multiple processes on one port, see Clustering in the Advanced Demonstrations section.</p>
+</section>
 
 </main>
 <footer>

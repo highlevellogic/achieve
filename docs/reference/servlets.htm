@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Achieve v3 - Backend: JavaScript Servlets</title>
+<title>JavaScript Servlet Reference — Achieve</title>
 <meta name="description" content="Achieve JavaScript Servlets reference: CommonJS and ESM files, request parameters, module loading, development reloading, and asynchronous responses.">
 <style>
 body { margin:0; padding:0; background-color:lightblue; font-family:Arial,sans-serif; }
@@ -87,6 +87,7 @@ footer { padding:1.5% 5%; box-sizing:border-box; border-top:solid blue thick; }
 
 <p>achieve provides the session object, supplies the default <code>text/plain</code> response type, protects the managed servlet process from errors, and completes the HTTP response.</p>
 
+<section>
 <h2>Response types</h2>
 
 <p>The servlet has access to the complete Node.js response object through <code>session.response</code>. For example, application code can set the response type:</p>
@@ -98,6 +99,7 @@ footer { padding:1.5% 5%; box-sizing:border-box; border-top:solid blue thick; }
     );
     return JSON.stringify({message:"Hello World!"});
 }</code></pre>
+</section>
 
 <h2>GET and POST parameters</h2>
 
@@ -121,6 +123,7 @@ footer { padding:1.5% 5%; box-sizing:border-box; border-top:solid blue thick; }
 
 <p>In development mode, modules loaded with <code>session.load()</code> are reloaded when their files change. In production mode, loaded modules are cached for efficient repeated use.</p>
 
+<section>
 <h2>Empty results</h2>
 
 <p>If a servlet returns <code>undefined</code> or <code>null</code> while the response status is still the default 200, achieve changes the status to 204 No Content. If application code has selected another status, achieve preserves it. An empty string is valid response content and retains the current status.</p>
@@ -128,7 +131,9 @@ footer { padding:1.5% 5%; box-sizing:border-box; border-top:solid blue thick; }
 <p>A resolved Promise or thenable follows the same completion rules as a directly returned result. For a HEAD request, achieve suppresses the response body while preserving the status selected by these rules or by application code.</p>
 
 <p>Development mode provides a friendly INFO message to help identify an unintended empty result.</p>
+</section>
 
+<section>
 <h2>Asynchronous Processing</h2>
 
 <p>Servlets can use ordinary JavaScript asynchronous processing. So long as the servlet waits for asynchronous processing to complete before returning its result, the normal servlet contract remains unchanged.</p>
@@ -139,7 +144,9 @@ footer { padding:1.5% 5%; box-sizing:border-box; border-top:solid blue thick; }
 }</code></pre>
 
 <p>achieve waits for the returned Promise and completes the response when the result is available.</p>
+</section>
 
+<section>
 <h2>Application-owned response completion</h2>
 
 <p><code>session.autoEnd</code> is a Boolean property that controls who completes a normal HTTP response. Its default is <code>true</code>, so achieve completes the response from the servlet's returned result.</p>
@@ -158,6 +165,7 @@ footer { padding:1.5% 5%; box-sizing:border-box; border-top:solid blue thick; }
 <p>Ordinary use of <code>async</code> and <code>await</code> does not require changing <code>autoEnd</code>. When <code>autoEnd</code> remains <code>true</code>, achieve waits for a returned Promise and completes the response from its resolved value.</p>
 
 <p><code>autoEnd = false</code> does not suppress an error that achieve catches while it can still safely respond. If headers have not been sent, achieve can return its normal 500 response. Once headers have been sent, achieve reports the error and terminates an incomplete response without attempting to replace it with a new 500. Errors in detached asynchronous work after the servlet has returned are the application's responsibility.</p>
+</section>
 
 </main>
 <footer>
