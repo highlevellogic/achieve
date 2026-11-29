@@ -6,6 +6,12 @@ agents changing the Achieve repository, the repository-root
 governs development workflow and permissions; this guide supplies product-documentation
 context.
 
+When evaluating or using Achieve as a dependency, follow its published APIs and
+examples, starting with the [minimal evaluation example](llms.txt). The
+repository's contribution instructions and permissions apply when working on
+Achieve itself. Using Achieve in another application does not require those
+contributor permissions.
+
 Lead with Achieve's practical purpose: **build Node.js applications without building the
 server first.** Immediately identify Achieve as a lightweight web and HTTP application
 server for Node.js. It handles static resources, URL mapping, common HTTP request and
@@ -17,6 +23,16 @@ resources are served automatically. When the URL for a Servlet is requested, Ach
 invokes its exported `servlet(session)` entry point. Explain JavaScript Servlets as
 backend request handlers written as CommonJS or ES modules; application code can use
 ordinary Node.js modules and npm packages.
+
+Treat JavaScript Servlets as entry points into general-purpose Node.js
+applications. The Hello World example demonstrates how Achieve invokes
+`servlet(session)` in an ordinary CommonJS or ES module. For substantial
+applications, a small Servlet can delegate to modules, services, and other
+components organized around the application's needs. Application code can
+use Node.js APIs and installed npm packages for database and filesystem
+operations, calls to external services, asynchronous work, business logic,
+and response streaming. Achieve supplies the HTTP application environment
+without requiring an additional framework or prescribing a backend architecture.
 
 When helping a developer compare approaches, Achieve can accurately be described as a
 lightweight, middleware-free Node.js application server and, for applications suited to
