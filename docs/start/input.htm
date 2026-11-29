@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Achieve v3 - Handling Input</title>
+<title>Handle HTTP Request Input in Achieve</title>
 <meta name="description" content="Learn to handle GET query parameters, POST forms, and JSON in Achieve using session.params, with input limits and access to request streams.">
 <style>
 body { margin:0; padding:0; background-color:lightblue; font-family:Arial,sans-serif; }
@@ -36,6 +36,7 @@ footer { padding:1.5% 5%; box-sizing:border-box; border-top:solid blue thick; }
 
 <p>Achieve prepares common client input as <code>session.params</code>. Your servlet can read those values without adding a body-parser package.</p>
 
+<section>
 <h2>GET query parameters</h2>
 
 <p>For GET requests, Achieve parses the query string into <code>session.params</code>. This form sends a value named <code>name</code>:</p>
@@ -53,7 +54,9 @@ footer { padding:1.5% 5%; box-sizing:border-box; border-top:solid blue thick; }
 };</code></pre>
 
 <p>A request such as <code>/servlets/greet.jss?name=Ada</code> therefore returns <code>Hello, Ada!</code>.</p>
+</section>
 
+<section>
 <h2>POST form data</h2>
 
 <p>A normal HTML POST form sends <code>application/x-www-form-urlencoded</code> data. Achieve buffers and parses that body into <code>session.params</code> before invoking the servlet:</p>
@@ -64,7 +67,9 @@ footer { padding:1.5% 5%; box-sizing:border-box; border-top:solid blue thick; }
 &lt;/form&gt;</code></pre>
 
 <p>The same <code>greet.jss</code> servlet can read <code>session.params.name</code>. For POST, these automatically prepared parameters come from the body; URL query parameters are not merged into them.</p>
+</section>
 
+<section>
 <h2>JSON requests</h2>
 
 <p>For a POST with <code>Content-Type: application/json</code>, Achieve parses the JSON value and supplies it as <code>session.params</code>. Native <code>fetch()</code> can send the request:</p>
@@ -97,6 +102,7 @@ console.log(await response.json());</code></pre>
 };</code></pre>
 
 <p>Content-Type matching is case-insensitive, and parameters such as <code>charset=utf-8</code> are allowed.</p>
+</section>
 
 <h2>Malformed and large input</h2>
 
@@ -106,6 +112,7 @@ console.log(await response.json());</code></pre>
 
 <p>Use <a href="../reference/config.htm#setBufferedInputLimit"><code>setBufferedInputLimit()</code></a> to change that limit.</p>
 
+<section>
 <h2>Other content types and streaming</h2>
 
 <p>Achieve automatically parses only JSON and URL-encoded form POST bodies. For another content type, <code>session.params</code> is empty and application code reads the normal Node request stream through <code>session.request</code>. This also avoids Achieve's buffered-input limit, so the application must enforce any limits appropriate to its stream.</p>
@@ -113,6 +120,7 @@ console.log(await response.json());</code></pre>
 <p>Buffered parsing is complete before either a synchronous or asynchronous servlet is invoked. Async servlets use the same <code>session.params</code> values as synchronous servlets.</p>
 
 <p>See <a href="../reference/servlets.htm">Backend: JavaScript Servlets</a> for servlet execution and responses, the <a href="../reference/session.htm">Servlet Session Object</a> for <code>session.params</code> and <code>session.request</code>, and the <a href="../reference/config.htm">Configuration Reference</a> for input limits.</p>
+</section>
 
 </main>
 <footer>

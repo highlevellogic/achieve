@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Achieve v3 - Static Resources</title>
+<title>Node.js Static Files and Caching — Achieve</title>
 <meta name="description" content="Achieve static resources reference covering MIME types, default documents, caching, conditional requests, media byte ranges, compression, and HEAD.">
 <style>
 body { margin:0; padding:0; background-color:lightblue; font-family:Arial,sans-serif; }
@@ -74,6 +74,7 @@ achieve.listen(8989);</code></pre>
 
 <p>An unknown extension defaults to <code>text/plain</code>. Extension matching is case-sensitive. For a successful static response, Achieve uses the configured MIME value as the <code>Content-Type</code> without automatically appending a character set.</p>
 
+<section>
 <h2 id="caching-and-conditional-requests">Caching and conditional requests</h2>
 
 <p><a href="config.htm#setCaching"><code>setCaching(true)</code></a> enables advertisement of <code>ETag</code> and <code>Last-Modified</code> validators for static and media resources. An ETag identifies the selected representation, so identity, gzip, and deflate representations have distinct validators.</p>
@@ -81,7 +82,9 @@ achieve.listen(8989);</code></pre>
 <p>Achieve supports <code>If-Match</code>, <code>If-Unmodified-Since</code>, <code>If-None-Match</code>, and <code>If-Modified-Since</code>. Entity-tag and date preconditions are evaluated in their appropriate precedence order. Depending on the method and condition, evaluation can produce <code>304 Not Modified</code> or <code>412 Precondition Failed</code>.</p>
 
 <p><code>setCaching(false)</code> stops normal advertisement of cache validators, but it does not disable all conditional-request processing. Preconditions supplied by a client can still affect the response.</p>
+</section>
 
+<section>
 <h2>Byte ranges and media</h2>
 
 <p>Byte-range support applies to resources handled through the audio/video MIME table. Ordinary non-media static resources do not use this range-serving path.</p>
@@ -95,7 +98,9 @@ Range: bytes=-100</code></pre>
 <p>A satisfiable range produces <code>206 Partial Content</code>. A valid but unsatisfiable range produces <code>416 Range Not Satisfiable</code>, while a malformed range produces <code>400 Bad Request</code>. Achieve supplies <code>Accept-Ranges</code>, <code>Content-Range</code>, and <code>Content-Length</code> as appropriate.</p>
 
 <p>Multiple range members do not produce a <code>multipart/byteranges</code> response. Achieve serves the first satisfiable range. Date-form <code>If-Range</code> is not supported and results in a full response. Other request preconditions are evaluated before range handling.</p>
+</section>
 
+<section>
 <h2 id="compression">Compression</h2>
 
 <p><a href="config.htm#setCompress"><code>setCompress(true)</code></a> enables compression for eligible ordinary static resources with <code>text/*</code> or <code>application/*</code> MIME types. Achieve supports gzip and deflate. Brotli is not supported, and media-streaming resources are not compressed.</p>
@@ -107,6 +112,7 @@ Range: bytes=-100</code></pre>
 <p>The compression cache is internal. Direct HTTP access to its directory and contents is forbidden, including access through exact or subtree route mappings. Achieve's compression machinery continues to use the artifacts internally.</p>
 
 <p>If a selected compressed artifact becomes unavailable before it is served, Achieve falls back to identity when identity is permitted. Response headers and validators then describe the identity representation actually returned.</p>
+</section>
 
 <h2>HEAD requests and response headers</h2>
 
