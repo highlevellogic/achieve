@@ -4,27 +4,17 @@
 
 <h1><a id="achieve" name="achieve"></a>Achieve</h1>
 
-<p><em><strong>Build Node.js applications without building the server first.</strong></em></p>
+<p>Achieve is a ready-to-use HTTP server that greatly simplifies web and application development on Node.js.
+It uses crash-resistant JavaScript Servlets as entry points into backend applications and avoids the need to constantly restart the server during the normal change-and-test cycle.
+Its production mode is optimized for performance.</p>
 
-<p><strong>Achieve is a lightweight web and HTTP application server for Node.js.</strong></p>
+<p>Achieve 3 has undergone extensive automated testing, analysis, and review for <ins><em>standards compliance, reliability, and performance</em></ins>.</p>
 
-<p>Backend development often begins with assembling server infrastructure: static-file handling, URL mapping, request and response processing, development reloads, logging, compression, and production configuration. Achieve provides that HTTP application-server environment so you can concentrate on your own application code.</p>
-
-<p>Place HTML, CSS, browser JavaScript, images, and other static resources in an application directory and Achieve serves them automatically. Place backend JavaScript there as a Servlet and the corresponding URL invokes it. JavaScript Servlets are ordinary CommonJS or ES module request handlers exported as <code>servlet(session)</code>; they can use Node.js modules and npm packages normally.</p>
-
-<p>This direct, file-oriented model supports full-stack JavaScript applications with minimal boilerplate and no required middleware layer. It can be a useful Express alternative when an application benefits from automatic resource mapping and built-in server behavior, while remaining a distinct application-server model rather than imitating another framework's routing semantics.</p>
-
-<p>Achieve has zero runtime dependencies. Optional HTTP facilities include cache handling, gzip and deflate compression, persistent logging, custom routing, HTTPS, and HTTP/2. Production mode separately retains loaded application modules until restart, avoiding development-time source checks. Achieve can also run in multiple workers through Node.js clustering. In the default development mode, changed Servlet code is reloaded on subsequent requests without restarting the server.</p>
-
-<p>Achieve is designed for both simple applications and substantial backend work. Its implementation is supported by public automated tests, focused <a href="https://highlevellogic.github.io/achieve/specifications/index.htm">technical specifications and a qualified HTTP conformance assessment</a>, and <a href="https://highlevellogic.github.io/achieve/engineering/benchmarking.md">environment-specific performance investigations</a>. These records document demonstrated behavior and known limitations; they are not claims of universal standards conformance, ecosystem adoption, or guaranteed performance.</p>
-
-<p>This document provides a quick introduction and feature overview. Tutorials, references, and examples are available in the <a href="https://highlevellogic.github.io/achieve/index.htm">project documentation</a>. <i>Friendly in development. Fast in production.</i></p>
+<p>This document provides a quick introduction and overview of Achieve's features. Tutorials, detailed references, and examples are available in the <a href="https://highlevellogic.github.io/achieve/index.htm">project documentation</a>.</p>
 
 <h2><a id="introduction" name="introduction"></a>Introduction</h2>
 
 <p>Achieve version 3.1 <a href="https://nodejs.org/en/download">requires Node.js 24 or newer</a>.</p>
-
-<h3>Start the server</h3>
 
 <p>Install Achieve, <code>npm i achieve</code>, and it’s ready to serve.</p>
 
@@ -37,8 +27,6 @@ achieve.listen(8989);</code></pre>
 <p>In this example, the server is running HTTP. The port has been set to 8989. Application code is stored in <code>c:/myapps/</code>. So, if you have <code>index.html</code> in that directory, it will be served in response to <code>localhost:8989</code>. Content in subdirectories use URLs that follow the directory path, for example: <code>js/main.js</code> will map to <code>c:/myapps/js/main.js</code>.</p>
 
 <p>Achieve also supports <a href="https://highlevellogic.github.io/achieve/start/startup.htm">HTTPS and HTTP/2</a> as well as <a href="https://highlevellogic.github.io/achieve/reference/routing.htm">custom routing options</a>.</p>
-
-<h3>Write a backend handler</h3>
 
 <p>Servlets are entry points into backend applications, written in either CommonJS or ESM, synchronous or asynchronous. See <a href="https://highlevellogic.github.io/achieve/start/servlets.htm">Your first servlet</a> for more details.</p>
 
