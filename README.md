@@ -189,12 +189,12 @@ exports.servlet = function (session) {
 
 <p>Achieve 3 has undergone technical review and automated testing of functional behavior, reliability and error handling, security boundaries, and HTTP standards-related behavior. Regression coverage includes routing, JavaScript Servlets, static resources, conditional requests, compression, byte ranges, and response completion.</p>
 
-<p>The automated validation comprises 37 verifier suites. All 37 suites passed on Windows and Ubuntu using the specifically qualified Node.js 24.22.2 runtime. The tests, validation workflows, and CI execution results are publicly available:</p>
+<p>The automated validation comprises 39 verifier suites. All 39 suites passed on Windows and Ubuntu using the specifically qualified Node.js 24.22.2 runtime. The tests, validation workflows, and CI execution results are publicly available:</p>
 
 <ul>
 <li><a href="https://github.com/highlevellogic/achieve/tree/master/tests">Automated test source</a></li>
 <li><a href="https://github.com/highlevellogic/achieve/actions/workflows/test.yml">Cross-platform validation workflow and run history</a></li>
-<li><a href="https://github.com/highlevellogic/achieve/actions/runs/42039651485">Successful Node.js 24.22.2 qualification run</a></li>
+<li><a href="https://github.com/highlevellogic/achieve/actions/runs/43212174070">Successful Windows and Ubuntu Node.js 24.22.2 validation run</a></li>
 </ul>
 
 <p>To repeat the automated checks in a development checkout, run <code>npm run validate</code>.</p>
