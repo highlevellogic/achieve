@@ -4,13 +4,12 @@
 
 <h1><a id="achieve" name="achieve"></a>Achieve</h1>
 
-<p>Achieve is a ready-to-use HTTP server that greatly simplifies web and application development on Node.js.
-It uses crash-resistant JavaScript Servlets as entry points into backend applications and avoids the need to constantly restart the server during the normal change-and-test cycle.
-Its production mode is optimized for performance.</p>
+<p>Achieve is a ready-to-use HTTP server that serves static content and executes backend JavaScript Servlets for dynamic content. Originally developed in 2018 as an easy-to-use server for education,
+Achieve has evolved substantially. Version 3 provides more advanced features and has undergone extensive testing, analysis, and review for <ins><em>standards compliance, reliability, and performance</em></ins>.</p>
 
-<p>Achieve 3 has undergone extensive automated testing, analysis, and review for <ins><em>standards compliance, reliability, and performance</em></ins>.</p>
-
-<p>This document provides a quick introduction and overview of Achieve's features. Tutorials, detailed references, and examples are available in the <a href="https://highlevellogic.github.io/achieve/index.htm">project documentation</a>.</p>
+<p>This document provides a quick introduction and overview of Achieve's features. Tutorials, references, and examples are available in the
+ <a href="https://highlevellogic.github.io/achieve/index.htm">project documentation</a>.
+ Detailed documentation is also available in <a href="https://highlevellogic.github.io/achieve/specifications/index.htm">technical specifications and HTTP conformance assessment</a>.</p>
 
 <h2><a id="introduction" name="introduction"></a>Introduction</h2>
 
