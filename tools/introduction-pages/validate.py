@@ -124,11 +124,16 @@ for language, link in zip(manifest, links):
     assert link == {'class':'docLink', 'href':f"{language['code']}/index.htm", 'lang':language['code'], 'hreflang':language['code']}
     assert escape(language['name'], quote=False) in section
 ns = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
-urls = [e.text for e in ET.parse(ROOT / 'docs/sitemap.xml').findall('s:url/s:loc', ns)]
-old = [e.text for e in ET.parse(ROOT / 'tools/introduction-pages/sitemap-baseline.xml').findall('s:url/s:loc', ns)]
-assert len(old) == 11 and len(urls) == len(set(urls)) == 11 + len(manifest)
-assert urls == old + [l['url'] for l in manifest]
+sitemap_path = ROOT / 'docs/sitemap.xml'
+baseline_path = ROOT / 'tools/introduction-pages/sitemap-baseline.xml'
+assert sitemap_path.read_text(encoding='utf-8').splitlines()[:2] == baseline_path.read_text(encoding='utf-8').splitlines()[:2]
+sitemap_root = ET.parse(sitemap_path).getroot()
+assert sitemap_root.tag == f'{{{ns["s"]}}}urlset' and not sitemap_root.attrib
+urls = [e.text for e in sitemap_root.findall('s:url/s:loc', ns)]
+old = [e.text for e in ET.parse(baseline_path).findall('s:url/s:loc', ns)]
+assert len(old) == 11 and urls[:len(old)] == old and len(urls) == len(set(urls))
+assert {l['url'] for l in manifest}.issubset(urls)
 for url in urls:
     assert (ROOT / 'docs' / (url.removeprefix(BASE) or 'index.htm')).is_file()
 assert not (ROOT / 'docs/robots.txt').exists()
-print(f'PASS TOC: {len(manifest)} manifest links; sitemap: 11 original + {len(manifest)} introduction URLs; no project robots.txt')
+print(f'PASS TOC: {len(manifest)} manifest links; sitemap: {len(urls)} URLs including 11 original and {len(manifest)} introduction URLs; no project robots.txt')

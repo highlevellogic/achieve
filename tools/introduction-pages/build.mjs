@@ -46,9 +46,21 @@ const section = /<h2>Achieve in other languages<\/h2>\s*<ul class="docList">[\s\
 if ([...toc.matchAll(section)].length !== 1) throw new Error('Expected one existing language TOC section');
 const links = languages.map(l => `<li><a class="docLink" href="${l.code}/index.htm" lang="${l.code}" hreflang="${l.code}">${escape(l.name)}</a></li>`);
 const newToc = toc.replace(section, `<h2>Achieve in other languages</h2>\n\n<ul class="docList">\n${links.join('\n')}\n</ul>`);
+const sitemapPath = new URL('docs/sitemap.xml', root);
+const sitemap = await readFile(sitemapPath, 'utf8');
 const baseline = await readFile(local('sitemap-baseline.xml'), 'utf8');
-if ((baseline.match(/<loc>/g) || []).length !== 11) throw new Error('Expected eleven original documentation URLs');
-const sitemap = baseline.replace('</urlset>', languages.map(l => `  <url><loc>${escape(l.url)}</loc></url>`).join('\n') + '\n</urlset>');
+const opening = baseline.split(/\r?\n/, 2).join('\n') + '\n';
+if (!sitemap.replaceAll('\r\n', '\n').startsWith(opening) || !/<\/urlset>\s*$/.test(sitemap)) {
+  throw new Error('Unexpected sitemap declaration or root element');
+}
+// Preserve published entries, including pages that this builder does not generate.
+const locations = new Set([...sitemap.matchAll(/<loc>\s*([^<]*?)\s*<\/loc>/g)].map(([, url]) => url));
+const missing = languages.filter(l => !locations.has(escape(l.url)));
+const newline = sitemap.includes('\r\n') ? '\r\n' : '\n';
+const newSitemap = missing.length
+  ? sitemap.replace(/<\/urlset>(\s*)$/, (_, tail) =>
+    missing.map(l => `  <url><loc>${escape(l.url)}</loc></url>`).join(newline) + newline + '</urlset>' + tail)
+  : sitemap;
 for (const [path, html] of pages) {
   const target = new URL(path, root);
   await mkdir(new URL('./', target), { recursive: true });
@@ -56,5 +68,5 @@ for (const [path, html] of pages) {
   console.log(path);
 }
 await writeFile(tocPath, newToc);
-await writeFile(new URL('docs/sitemap.xml', root), sitemap);
+if (newSitemap !== sitemap) await writeFile(sitemapPath, newSitemap);
 console.log(`Generated ${pages.length} pages, TOC links and sitemap from languages.json`);
