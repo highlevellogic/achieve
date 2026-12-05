@@ -1,0 +1,42 @@
+<h1>Achieve — Kehittäjäystävällinen verkkopalvelin Node.js:lle</h1>
+<h2>Verkkosovelluksia yksinkertaisemmin</h2>
+<p>Achieve on Node.js:lle tarkoitettu verkkopalvelin ja HTTP-sovelluspalvelin. Se tarjoaa verkkosisältöä, käsittelee HTTP-pyyntöjä ja suorittaa JavaScript-ohjelmia palvelimella.</p>
+<p>Tavallisella JavaScriptillä ja Node.js-moduuleilla voi rakentaa niin yksinkertaisia sivustoja kuin vaativia verkkosovelluksia.</p>
+<p>Achieve helpottaa verkkosovellusten kehittämistä ilman raskasta sovelluskehystä tai suurta määrää riippuvuuksia.</p>
+<h2>Etsitkö vaihtoehtoa Expressille?</h2>
+<p>Express on suosittu sovelluskehys Node.js-sovelluksiin, mutta se ei ole ainoa tapa rakentaa niitä.</p>
+<p>Achieve tarjoaa erilaisen tavan jäsentää verkkosovellus. Expressin reittien ja väliohjelmistojen sijaan voit käyttää JavaScript Servlets -käsittelijöitä eli tavallisia JavaScript-moduuleja, jotka käsittelevät HTTP-pyyntöjä.</p>
+<p>Achieve toimii itse verkkopalvelimena, joten pyyntöjen käsittelyyn ei tarvitse asentaa Expressiä tai muuta verkkosovelluskehystä.</p>
+<p>Voit käyttää Node.js:ää suoraan ja hyödyntää tuttuja JavaScript-funktioita, moduuleja ja rajapintoja.</p>
+<p>Achieveen kannattaa tutustua, jos etsit kevyttä Node.js-verkkopalvelinta, yksinkertaisempaa ympäristöä taustajärjestelmän kehittämiseen tai vaihtoehtoa Expressille.</p>
+<h2>JavaScript Servlets</h2>
+<p>JavaScript Servlets -käsittelijät ovat Achieven keskeinen ominaisuus.</p>
+<p>Servlet on tavallinen JavaScript-moduuli, joka vie HTTP-pyynnön käsittelevän funktion. Achieve valitsee servletin pyynnön URL-osoitteen perusteella, välittää sille pyynnön tiedot ja huolehtii funktion palauttamasta vastauksesta.</p>
+<p>Yksinkertainen servlet voi näyttää tältä:</p>
+<pre><code>{{SERVLET_EXAMPLE}}</code></pre>
+<p>Kun selain lähettää servletin osoitteeseen pyynnön, Achieve suorittaa funktion ja palauttaa tuloksen selaimelle.</p>
+<p>Yksinkertaista tulosta varten ei tarvitse kirjoittaa erillistä koodia HTTP-vastauksen muodostamiseen.</p>
+<p>Vaativammissa sovelluksissa servlet voi käyttää Node.js:n pyyntö- ja vastausolioita ja huolehtia vastauksesta itse.</p>
+<p>Servletit voivat käyttää myös tavallisia JavaScript-funktioita, Node.js:n sisäisiä moduuleja ja muita npm-paketteja.</p>
+<p>JavaScript Servlets -käsittelijät helpottavat pyyntöjen käsittelyä ja jättävät sovelluksen rakenteen kehittäjän päätettäväksi.</p>
+<h2>Kehitystä ilman turhia keskeytyksiä</h2>
+<p>Kehitystilassa Achieve lataa muuttuneet servlet-tiedostot automaattisesti uudelleen.</p>
+<p>Muokkaa servlettiä, tallenna tiedosto ja lähetä pyyntö uudelleen. Achieve lataa päivitetyn koodin ilman palvelimen uudelleenkäynnistystä.</p>
+<p>Näin voit kokeilla ideoita, testata muutoksia ja kehittää sovellusta vaiheittain.</p>
+<p>Achieven virheilmoitukset auttavat löytämään ongelmia sovelluskoodista.</p>
+<h2>Muutakin kuin servlettien suorittamista</h2>
+<p>Achieve suorittaa JavaScript Servlets -käsittelijöitä ja toimii samalla verkko- ja HTTP-sovelluspalvelimena.</p>
+<p>Se tukee staattisia resursseja, määritettävää URL-reititystä, HTTP:tä ja HTTPS:ää, HTTP/2:ta, ehdollisia pyyntöjä, pakkausta ja muita HTTP-ominaisuuksia.</p>
+<p>Sovellus voi tarjota HTML- ja CSS-tiedostoja, JavaScriptiä, kuvia ja muita resursseja. Servletit voivat esimerkiksi käsitellä lomakkeita ja tietoja tai vastata JSON-pyyntöihin.</p>
+<p>Achieve perustuu Node.js:ään, joten sovellus voi hyödyntää sen laajaa ekosysteemiä tietokantojen, ulkoisten palvelujen ja muiden ohjelmistojen käyttämiseen.</p>
+<h2>Näin pääset alkuun</h2>
+<p>Achieve on saatavilla Node.js:n npm-paketinhallinnan kautta.</p>
+<p>Englanninkielinen dokumentaatio sisältää aloittelijan oppaita, asetusten kuvauksia, servlet-esimerkkejä ja teknistä viitemateriaalia.</p>
+<p>Näistä löydät lisätietoa ja pääset kokeilemaan Achievea:</p>
+<ul>
+<li>Dokumentaatio ja oppaat englanniksi<br><a href="https://highlevellogic.github.io/achieve/" hreflang="en">https://highlevellogic.github.io/achieve/</a></li>
+<li>Asenna Achieve npm:stä<br><a href="https://www.npmjs.com/package/achieve">https://www.npmjs.com/package/achieve</a><br>Saatavilla myös nimellä <a href="https://www.npmjs.com/package/achieve-http-server">achieve-http-server</a></li>
+<li>Lähdekoodi GitHubissa<br><a href="https://github.com/highlevellogic/achieve">https://github.com/highlevellogic/achieve</a></li>
+</ul>
+<p>Achievea kehitetään osana High Level Logic Project -hanketta.</p>
+<p>Opettelitpa palvelinpuolen ohjelmointia, rakensitpa verkkosovellusta tai etsitpä vaihtoehtoa vakiintuneille Node.js-kehyksille, Achieve tarjoaa valmiin verkkopalvelimen ja yksinkertaisen, joustavan tavan ohjelmoida JavaScriptillä.</p>

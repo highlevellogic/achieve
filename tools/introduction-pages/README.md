@@ -1,15 +1,12 @@
 # International introduction pages
 
-Review draft on `codex-work`. Nothing is committed, merged, pushed or published.
-See [the expansion report](expansion-review/report.md) for the complete language/file list, validation and visual evidence, translation limitations and proposed changes.
-
 ## Source of truth
 
 - `en.html`: approved English article, authoritative for translations.
 - `de.html`: approved German article, including **Mehr als nur die Ausführung von Servlets**.
-- The other seventeen language-named HTML fragments: translation drafts for review.
+- The other language-named HTML fragments: localized introductions.
 - `languages.json`: ordered language code/name, fragment path, public URL, localized title/description and footer labels. This one manifest supplies page metadata, TOC links, sitemap additions and search alternates.
-- `template.html`: shared HTML shell, existing banner, standard **English** slogan, article and footer; no language selector.
+- `template.html`: shared HTML shell, existing banner, standard **English** slogan, article and footer with a collapsible language selector.
 - `servlet-example.txt`: single unchanged JavaScript example.
 - `docs/introduction.css`: approved shared design, including improved slogan contrast; unchanged by this expansion.
 - `sitemap-baseline.xml`: the eleven original documentation URLs, retained before all introduction URLs.
@@ -25,13 +22,13 @@ node tools/introduction-pages/build.mjs
 python tools/introduction-pages/validate.py
 ```
 
-No npm install is needed. The builder refuses to run outside `codex-work`, prepares all fragments before writing, then regenerates nineteen `docs/<code>/index.htm` files, only the existing **Achieve in other languages** TOC section, and the sitemap (eleven original plus nineteen introduction URLs). It does not touch server code, tutorials or reference pages. Generated pages are ordinary static HTML with no runtime scripts or translation framework.
+No npm install is needed. The builder prepares all fragments before writing, then regenerates the `docs/<code>/index.htm` files and the existing **Achieve in other languages** TOC section. It appends missing introduction URLs to the sitemap while preserving existing entries. It does not touch server code, tutorials or reference pages. Generated pages are ordinary static HTML with no runtime scripts or translation framework.
 
 Validation reads the **generated HTML** and compares each full article with its own fragment plus shared code. It checks all requested languages, localized metadata, UTF-8 and element structure, standard header, article/footer links, search alternates, source block parity, absence of copied English paragraphs, TOC and sitemap consistency. It is a targeted validator, not a W3C conformance certification or an automatic assessment of translation quality.
 
 `expansion-review/approved-baseline.json` pins the approved English/German fragments, CSS and example for this expansion review. A future authorized editorial change to a pinned file requires deliberately updating that review baseline. Preserve the German heading correction. Do not silently alter English to accommodate a translation.
 
-For a future **approved** translation, add its fragment and manifest entry, then rebuild and validate. Counts, TOC links, sitemap additions and alternates follow that manifest automatically. No additional languages are authorized by this expansion.
+For a future **approved** translation, add its fragment and manifest entry, then rebuild and validate. Counts, TOC links, sitemap additions and alternates follow that manifest automatically.
 
 ## Optional local visual review
 

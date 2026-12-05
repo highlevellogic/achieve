@@ -77,8 +77,15 @@ for language in manifest:
     assert len(alternate_nodes) == len(manifest) + 1
     assert {a['hreflang']: a['href'] for a in alternate_nodes} == expected_alternates
     assert any(t == 'link' and a.get('rel') == 'canonical' and a.get('href') == language['url'] for t, a in page.nodes)
-    assert not any(t == 'nav' for t, a in page.nodes)
-    assert not any(t == 'a' and a.get('href') in {f"../{l['code']}/index.htm" for l in manifest} for t, a in page.nodes)
+    assert sum(t == 'nav' for t, _ in page.nodes) == 1
+    nav_links = [a for t, a in page.nodes if t == 'a' and a.get('class') == 'packageLink' and a.get('lang')]
+    assert len(nav_links) == len(manifest)
+    for alt, nav in zip(manifest, nav_links):
+        code = alt['code']
+        expected = {'class': 'packageLink', 'href': f'../{code}/index.htm', 'lang': code, 'hreflang': code}
+        if code == lang:
+            expected['aria-current'] = 'page'
+        assert nav == expected, f'{lang}: bad navigation link to {code}'
     assert re.search(r'<header>\s*<img src="\.\./images/skyhigh1\.jpg" alt="Achieve — High Level Logic Project\. Creating a new meta design pattern\.">\s*<h3 id="friend">Friendly in development\. Fast in production\.</h3>\s*</header>\s*<main>\s*<h1>', text)
     assert text.count('id="friend"') == 1
     assert page.code == expected_code, f'{lang}: servlet example changed'
@@ -86,7 +93,7 @@ for language in manifest:
     footer_page = Page(file)
     footer_page.feed('<footer>' + footer + '</footer>')
     footer_page.close()
-    footer_links = [a for t,a in footer_page.nodes if t == 'a']
+    footer_links = [a for t,a in footer_page.nodes if t == 'a' and not a.get('lang')]
     assert [a['href'] for a in footer_links] == ['../index.htm', 'https://www.npmjs.com/package/achieve', 'https://github.com/highlevellogic/achieve']
     for label in language['footer'].values():
         assert escape(label, quote=False) in footer
@@ -114,6 +121,7 @@ toc = Page(toc_file)
 toc.feed(toc_text)
 toc.close()
 assert not toc.stack
+assert [a.get('href') for t, a in toc.nodes if t == 'link' and a.get('rel') == 'canonical'] == [BASE]
 section = re.search(r'<h2>Achieve in other languages</h2>\s*<ul class="docList">([\s\S]*?)</ul>', toc_text).group(1)
 section_page = Page(toc_file)
 section_page.feed(section)

@@ -130,6 +130,58 @@
     }
   },
   {
+    "code": "da",
+    "name": "Dansk",
+    "source": "da.html",
+    "url": "https://highlevellogic.github.io/achieve/da/index.htm",
+    "title": "Achieve — En udviklervenlig webserver til Node.js",
+    "description": "Achieve er en webserver og HTTP-applikationsserver til Node.js. Byg webapplikationer med JavaScript Servlets, der håndterer HTTP-anmodninger.",
+    "footer": {
+      "docs": "Dokumentation (engelsk)",
+      "npm": "Achieve på npm",
+      "github": "Achieve på GitHub"
+    }
+  },
+  {
+    "code": "fi",
+    "name": "Suomi",
+    "source": "fi.html",
+    "url": "https://highlevellogic.github.io/achieve/fi/index.htm",
+    "title": "Achieve — Kehittäjäystävällinen verkkopalvelin Node.js:lle",
+    "description": "Achieve on Node.js:n verkkopalvelin ja HTTP-sovelluspalvelin. Rakenna verkkosovelluksia HTTP-pyyntöjä käsittelevillä JavaScript Servlets -moduuleilla.",
+    "footer": {
+      "docs": "Dokumentaatio (englanniksi)",
+      "npm": "Achieve npm:ssä",
+      "github": "Achieve GitHubissa"
+    }
+  },
+  {
+    "code": "nb",
+    "name": "Norsk bokmål",
+    "source": "nb.html",
+    "url": "https://highlevellogic.github.io/achieve/nb/index.htm",
+    "title": "Achieve — En utviklervennlig webserver for Node.js",
+    "description": "Achieve er en webserver og HTTP-applikasjonsserver for Node.js. Bygg webapplikasjoner med JavaScript Servlets som håndterer HTTP-forespørsler.",
+    "footer": {
+      "docs": "Dokumentasjon (engelsk)",
+      "npm": "Achieve på npm",
+      "github": "Achieve på GitHub"
+    }
+  },
+  {
+    "code": "is",
+    "name": "Íslenska",
+    "source": "is.html",
+    "url": "https://highlevellogic.github.io/achieve/is/index.htm",
+    "title": "Achieve — Vefþjónn fyrir forritara sem nota Node.js",
+    "description": "Achieve er vefþjónn og HTTP-forritaþjónn fyrir Node.js. Byggðu vefforrit með JavaScript Servlets sem vinna úr HTTP-beiðnum.",
+    "footer": {
+      "docs": "Skjölun (á ensku)",
+      "npm": "Achieve á npm",
+      "github": "Achieve á GitHub"
+    }
+  },
+  {
     "code": "hi",
     "name": "हिन्दी",
     "source": "hi.html",

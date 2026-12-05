@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="is">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Achieve — Vefþjónn fyrir forritara sem nota Node.js</title>
+<meta name="description" content="Achieve er vefþjónn og HTTP-forritaþjónn fyrir Node.js. Byggðu vefforrit með JavaScript Servlets sem vinna úr HTTP-beiðnum.">
+<link rel="canonical" href="https://highlevellogic.github.io/achieve/is/index.htm">
+<link rel="alternate" hreflang="en" href="https://highlevellogic.github.io/achieve/en/index.htm">
+<link rel="alternate" hreflang="de" href="https://highlevellogic.github.io/achieve/de/index.htm">
+<link rel="alternate" hreflang="fr" href="https://highlevellogic.github.io/achieve/fr/index.htm">
+<link rel="alternate" hreflang="es" href="https://highlevellogic.github.io/achieve/es/index.htm">
+<link rel="alternate" hreflang="pt" href="https://highlevellogic.github.io/achieve/pt/index.htm">
+<link rel="alternate" hreflang="pl" href="https://highlevellogic.github.io/achieve/pl/index.htm">
+<link rel="alternate" hreflang="uk" href="https://highlevellogic.github.io/achieve/uk/index.htm">
+<link rel="alternate" hreflang="ro" href="https://highlevellogic.github.io/achieve/ro/index.htm">
+<link rel="alternate" hreflang="cs" href="https://highlevellogic.github.io/achieve/cs/index.htm">
+<link rel="alternate" hreflang="sv" href="https://highlevellogic.github.io/achieve/sv/index.htm">
+<link rel="alternate" hreflang="da" href="https://highlevellogic.github.io/achieve/da/index.htm">
+<link rel="alternate" hreflang="fi" href="https://highlevellogic.github.io/achieve/fi/index.htm">
+<link rel="alternate" hreflang="nb" href="https://highlevellogic.github.io/achieve/nb/index.htm">
+<link rel="alternate" hreflang="is" href="https://highlevellogic.github.io/achieve/is/index.htm">
+<link rel="alternate" hreflang="hi" href="https://highlevellogic.github.io/achieve/hi/index.htm">
+<link rel="alternate" hreflang="bn" href="https://highlevellogic.github.io/achieve/bn/index.htm">
+<link rel="alternate" hreflang="ta" href="https://highlevellogic.github.io/achieve/ta/index.htm">
+<link rel="alternate" hreflang="te" href="https://highlevellogic.github.io/achieve/te/index.htm">
+<link rel="alternate" hreflang="mr" href="https://highlevellogic.github.io/achieve/mr/index.htm">
+<link rel="alternate" hreflang="ja" href="https://highlevellogic.github.io/achieve/ja/index.htm">
+<link rel="alternate" hreflang="ko" href="https://highlevellogic.github.io/achieve/ko/index.htm">
+<link rel="alternate" hreflang="id" href="https://highlevellogic.github.io/achieve/id/index.htm">
+<link rel="alternate" hreflang="tr" href="https://highlevellogic.github.io/achieve/tr/index.htm">
+<link rel="alternate" hreflang="x-default" href="https://highlevellogic.github.io/achieve/en/index.htm">
+<link rel="stylesheet" href="../introduction.css">
+<!-- Cloudflare Web Analytics -->
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "dcfdcc1dc15048a8b86ab7fa920c6a64"}'></script>
+<!-- End Cloudflare Web Analytics -->
+</head>
+<body>
+<header>
+<img src="../images/skyhigh1.jpg" alt="Achieve — High Level Logic Project. Creating a new meta design pattern.">
+<h3 id="friend">Friendly in development. Fast in production.</h3>
+</header>
+<main>
+<h1>Achieve — Vefþjónn fyrir forritara sem nota Node.js</h1>
+<h2>Einfaldari leið til að smíða vefforrit</h2>
+<p>Achieve er vefþjónn og HTTP-forritaþjónn fyrir Node.js. Hann birtir vefefni, vinnur úr HTTP-beiðnum og keyrir JavaScript-forrit á þjóninum.</p>
+<p>Með venjulegu JavaScript og Node.js-einingum er hægt að smíða allt frá einföldum vefjum til flókinna vefforrita.</p>
+<p>Achieve einfaldar þróun vefforrita án þess að krefjast umfangsmikils forritunarramma eða fjölda aukapakka.</p>
+<h2>Ertu að leita að valkosti við Express?</h2>
+<p>Express er vinsæll rammi til að smíða forrit á Node.js, en fleiri leiðir eru í boði.</p>
+<p>Með Achieve er hægt að skipuleggja vefforrit á annan hátt. Í stað leiða og millilagskóða í Express má nota JavaScript Servlets, venjulegar JavaScript-einingar sem vinna úr HTTP-beiðnum.</p>
+<p>Achieve er sjálfur vefþjónn. Því þarf hvorki að setja upp Express né annan veframma til að vinna úr beiðnum.</p>
+<p>Forritarar hafa áfram beinan aðgang að Node.js og geta notað kunnugleg JavaScript-föll, einingar og forritaskil.</p>
+<p>Achieve er þess virði að skoða ef þú leitar að léttum vefþjóni fyrir Node.js, einfaldara umhverfi fyrir bakendaþróun eða valkosti við Express.</p>
+<h2>JavaScript Servlets</h2>
+<p>JavaScript Servlets eru einn helsti eiginleiki Achieve.</p>
+<p>Servlet er venjuleg JavaScript-eining sem flytur út fall til að vinna úr HTTP-beiðni. Achieve finnur réttan servlet út frá slóð beiðninnar, miðlar upplýsingum um beiðnina og sér um svarið sem fallið skilar.</p>
+<p>Einfaldur servlet gæti til dæmis litið svona út:</p>
+<pre><code>exports.servlet = function (session) {
+    return &quot;Hello World!&quot;;
+};</code></pre>
+<p>Þegar vafri sendir beiðni á slóð servletsins keyrir Achieve fallið og skilar niðurstöðunni til vafrans.</p>
+<p>Fyrir einfaldar niðurstöður þarf ekki að skrifa sérstakan kóða til að setja saman HTTP-svarið.</p>
+<p>Í flóknari forritum getur servletinn nálgast beiðni- og svarhluti Node.js og séð sjálfur um svarið.</p>
+<p>Servlets geta einnig notað venjuleg JavaScript-föll, innbyggðar Node.js-einingar og viðbótarpakka úr npm.</p>
+<p>JavaScript Servlets einfalda meðhöndlun beiðna og gefa forriturum svigrúm til að byggja forritin eins og þeim hentar.</p>
+<h2>Þróun með færri truflunum</h2>
+<p>Í þróunarham endurhleður Achieve sjálfkrafa frumkóðaskrám servleta sem hafa breyst.</p>
+<p>Breyttu servlet, vistaðu skrána og sendu beiðnina aftur. Achieve hleður breytta kóðanum án þess að endurræsa þurfi þjóninn.</p>
+<p>Þannig er auðvelt að prófa hugmyndir, sannreyna breytingar og þróa forrit í áföngum.</p>
+<p>Villuskilaboð frá Achieve hjálpa einnig til við að finna vandamál í forritskóðanum.</p>
+<h2>Meira en keyrsla á servletum</h2>
+<p>Achieve keyrir JavaScript Servlets og veitir jafnframt þjónustu vefþjóns og HTTP-forritaþjóns.</p>
+<p>Hann styður kyrrstætt efni, stillanlega vörpun vefslóða, HTTP og HTTPS, HTTP/2, skilyrtar beiðnir, þjöppun og aðra HTTP-eiginleika.</p>
+<p>Forrit geta birt HTML, CSS, JavaScript, myndir og annað efni og notað JavaScript Servlets í bakendanum til að vinna úr eyðublöðum, vinna með gögn eða svara JSON-beiðnum.</p>
+<p>Achieve byggir á Node.js. Forrit geta því nýtt fjölbreytt úrval Node.js-eininga til að tengjast gagnagrunnum, ytri þjónustum og öðrum hugbúnaði.</p>
+<h2>Byrjaðu að nota Achieve</h2>
+<p>Achieve fæst í gegnum npm, pakkastjóra Node.js.</p>
+<p>Í ensku skjöluninni eru leiðbeiningar fyrir byrjendur, upplýsingar um stillingar, dæmi um servleta og tæknilegt ítarefni.</p>
+<p>Hér geturðu kynnt þér Achieve og prófað þjóninn:</p>
+<ul>
+<li>Skjölun og leiðbeiningar á ensku<br><a href="https://highlevellogic.github.io/achieve/" hreflang="en">https://highlevellogic.github.io/achieve/</a></li>
+<li>Settu upp Achieve úr npm<br><a href="https://www.npmjs.com/package/achieve">https://www.npmjs.com/package/achieve</a><br>Einnig fáanlegt sem <a href="https://www.npmjs.com/package/achieve-http-server">achieve-http-server</a></li>
+<li>Frumkóði á GitHub<br><a href="https://github.com/highlevellogic/achieve">https://github.com/highlevellogic/achieve</a></li>
+</ul>
+<p>Achieve er þróað sem hluti af High Level Logic Project.</p>
+<p>Hvort sem þú ert að læra bakendaforritun, smíða vefforrit eða skoða valkosti við rótgróna Node.js-ramma, býður Achieve upp á fullbúinn vefþjón með einföldu og sveigjanlegu JavaScript-forritunarlíkani.</p>
+</main>
+<footer>
+<a class="packageLink" href="../index.htm" hreflang="en">Skjölun (á ensku)</a><br>
+<a class="packageLink" href="https://www.npmjs.com/package/achieve">Achieve á npm</a><br>
+<a class="packageLink" href="https://github.com/highlevellogic/achieve">Achieve á GitHub</a>
+<nav><details>
+<summary lang="en">Languages</summary>
+<a class="packageLink" href="../en/index.htm" lang="en" hreflang="en">English</a> ·
+<a class="packageLink" href="../de/index.htm" lang="de" hreflang="de">Deutsch</a> ·
+<a class="packageLink" href="../fr/index.htm" lang="fr" hreflang="fr">Français</a> ·
+<a class="packageLink" href="../es/index.htm" lang="es" hreflang="es">Español</a> ·
+<a class="packageLink" href="../pt/index.htm" lang="pt" hreflang="pt">Português</a> ·
+<a class="packageLink" href="../pl/index.htm" lang="pl" hreflang="pl">Polski</a> ·
+<a class="packageLink" href="../uk/index.htm" lang="uk" hreflang="uk">Українська</a> ·
+<a class="packageLink" href="../ro/index.htm" lang="ro" hreflang="ro">Română</a> ·
+<a class="packageLink" href="../cs/index.htm" lang="cs" hreflang="cs">Čeština</a> ·
+<a class="packageLink" href="../sv/index.htm" lang="sv" hreflang="sv">Svenska</a> ·
+<a class="packageLink" href="../da/index.htm" lang="da" hreflang="da">Dansk</a> ·
+<a class="packageLink" href="../fi/index.htm" lang="fi" hreflang="fi">Suomi</a> ·
+<a class="packageLink" href="../nb/index.htm" lang="nb" hreflang="nb">Norsk bokmål</a> ·
+<a class="packageLink" href="../is/index.htm" lang="is" hreflang="is" aria-current="page">Íslenska</a> ·
+<a class="packageLink" href="../hi/index.htm" lang="hi" hreflang="hi">हिन्दी</a> ·
+<a class="packageLink" href="../bn/index.htm" lang="bn" hreflang="bn">বাংলা</a> ·
+<a class="packageLink" href="../ta/index.htm" lang="ta" hreflang="ta">தமிழ்</a> ·
+<a class="packageLink" href="../te/index.htm" lang="te" hreflang="te">తెలుగు</a> ·
+<a class="packageLink" href="../mr/index.htm" lang="mr" hreflang="mr">मराठी</a> ·
+<a class="packageLink" href="../ja/index.htm" lang="ja" hreflang="ja">日本語</a> ·
+<a class="packageLink" href="../ko/index.htm" lang="ko" hreflang="ko">한국어</a> ·
+<a class="packageLink" href="../id/index.htm" lang="id" hreflang="id">Bahasa Indonesia</a> ·
+<a class="packageLink" href="../tr/index.htm" lang="tr" hreflang="tr">Türkçe</a>
+</details></nav>
+</footer>
+</body>
+</html>

@@ -1,10 +1,6 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
-import { execFileSync } from 'node:child_process';
 const root = new URL('../../', import.meta.url);
 const local = name => new URL(name, import.meta.url);
-if (execFileSync('git', ['branch', '--show-current'], { cwd: root, encoding: 'utf8' }).trim() !== 'codex-work') {
-  throw new Error('Prepare introduction pages on codex-work only.');
-}
 const template = await readFile(local('template.html'), 'utf8');
 const example = (await readFile(local('servlet-example.txt'), 'utf8')).trimEnd();
 const escape = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
@@ -31,6 +27,15 @@ for (const language of languages) {
   const values = {
     LANG: language.code, URL: escape(language.url), TITLE: escape(language.title), DESCRIPTION: escape(language.description),
     DOCS_LABEL: escape(language.footer.docs), NPM_LABEL: escape(language.footer.npm), GITHUB_LABEL: escape(language.footer.github),
+    LANGUAGE_NAV: [
+      '<nav><details>',
+      '<summary lang="en">Languages</summary>',
+      languages.map(l => {
+        const current = l.code === language.code ? ' aria-current="page"' : '';
+        return `<a class="packageLink" href="../${l.code}/index.htm" lang="${l.code}" hreflang="${l.code}"${current}>${escape(l.name)}</a>`;
+      }).join(' ·\n'),
+      '</details></nav>',
+    ].join('\n'),
     ALTERNATES: alternates.join('\n'), CONTENT: body.replace('{{SERVLET_EXAMPLE}}', escape(example)),
   };
   const html = template.replace(/\{\{([A-Z_]+)\}\}/g, (_, key) => {

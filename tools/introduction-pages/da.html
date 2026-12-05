@@ -1,0 +1,42 @@
+<h1>Achieve — En udviklervenlig webserver til Node.js</h1>
+<h2>En enklere vej til webapplikationer</h2>
+<p>Achieve er en webserver og HTTP-applikationsserver til Node.js. Den leverer webindhold, håndterer HTTP-anmodninger og kører JavaScript-programmer på serveren.</p>
+<p>Med almindelig JavaScript og Node.js-moduler kan du bygge alt fra simple hjemmesider til avancerede webapplikationer.</p>
+<p>Achieve gør webudvikling ligetil uden at kræve et omfattende framework eller en lang række afhængigheder.</p>
+<h2>Leder du efter et alternativ til Express?</h2>
+<p>Express er et populært framework til Node.js-applikationer, men der er også andre måder at bygge dem på.</p>
+<p>Med Achieve kan du organisere applikationen omkring JavaScript Servlets: almindelige JavaScript-moduler, der håndterer HTTP-anmodninger. Det er en anden tilgang end at bruge ruter og middleware i Express.</p>
+<p>Achieve er selv en webserver, så du behøver ikke at installere Express eller et andet webframework for at håndtere anmodninger.</p>
+<p>Du har stadig direkte adgang til Node.js og kan bruge de JavaScript-funktioner, moduler og API’er, du kender.</p>
+<p>Achieve er værd at prøve, hvis du søger en letvægtswebserver til Node.js, et enklere miljø til backendudvikling eller et alternativ til Express.</p>
+<h2>JavaScript Servlets</h2>
+<p>JavaScript Servlets er en central del af Achieve.</p>
+<p>En servlet er et almindeligt JavaScript-modul, der eksporterer en funktion til at behandle en HTTP-anmodning. Achieve finder den rette servlet ud fra URL’en, giver den oplysninger om anmodningen og håndterer det svar, funktionen returnerer.</p>
+<p>En simpel servlet kan for eksempel se sådan ud:</p>
+<pre><code>{{SERVLET_EXAMPLE}}</code></pre>
+<p>Når en browser sender en anmodning til servletten, kører Achieve funktionen og sender resultatet tilbage til browseren.</p>
+<p>Ved enkle svar slipper du for selv at skrive koden til at opbygge HTTP-svaret.</p>
+<p>I mere avancerede applikationer kan servletten tilgå de underliggende anmodnings- og svarobjekter i Node.js og selv håndtere svaret.</p>
+<p>Servlets kan også bruge almindelige JavaScript-funktioner, indbyggede Node.js-moduler og andre npm-pakker.</p>
+<p>JavaScript Servlets gør det lettere at håndtere anmodninger, samtidig med at du har frihed til at bygge din applikation, som du vil.</p>
+<h2>Udvikling med færre afbrydelser</h2>
+<p>I udviklingstilstand genindlæser Achieve automatisk servletfiler, der er blevet ændret.</p>
+<p>Redigér en servlet, gem filen, og send anmodningen igen. Achieve indlæser den nye kode, uden at du skal genstarte serveren.</p>
+<p>Det gør det nemt at eksperimentere, afprøve ændringer og bygge applikationen trin for trin.</p>
+<p>Achieve giver også fejlmeldinger, der hjælper dig med at finde problemer i applikationskoden.</p>
+<h2>Mere end afvikling af servlets</h2>
+<p>Achieve kører JavaScript Servlets og fungerer samtidig som webserver og HTTP-applikationsserver.</p>
+<p>Serveren understøtter statiske ressourcer, konfigurerbar URL-routing, HTTP og HTTPS, HTTP/2, betingede anmodninger, komprimering og andre HTTP-funktioner.</p>
+<p>Du kan levere HTML, CSS, JavaScript, billeder og andre ressourcer og bruge JavaScript Servlets til backendopgaver som formularer, databehandling og svar på JSON-anmodninger.</p>
+<p>Achieve bygger på Node.js, så applikationen kan bruge det brede Node.js-økosystem til at arbejde med databaser, eksterne tjenester og anden software.</p>
+<h2>Kom godt i gang med Achieve</h2>
+<p>Achieve fås via npm, pakkehåndteringen til Node.js.</p>
+<p>Den engelske dokumentation indeholder vejledninger til begyndere, konfigurationsoplysninger, servlet-eksempler og teknisk reference.</p>
+<p>Her kan du læse mere og prøve Achieve:</p>
+<ul>
+<li>Dokumentation og vejledninger på engelsk<br><a href="https://highlevellogic.github.io/achieve/" hreflang="en">https://highlevellogic.github.io/achieve/</a></li>
+<li>Installér Achieve fra npm<br><a href="https://www.npmjs.com/package/achieve">https://www.npmjs.com/package/achieve</a><br>Også tilgængelig som <a href="https://www.npmjs.com/package/achieve-http-server">achieve-http-server</a></li>
+<li>Kildekode på GitHub<br><a href="https://github.com/highlevellogic/achieve">https://github.com/highlevellogic/achieve</a></li>
+</ul>
+<p>Achieve udvikles som en del af High Level Logic Project.</p>
+<p>Hvad enten du lærer backendprogrammering, bygger en webapplikation eller undersøger alternativer til gængse Node.js-frameworks, tilbyder Achieve en komplet webserver med en enkel og fleksibel JavaScript-model.</p>
