@@ -1,6 +1,6 @@
 # Changelog
 
-## Achieve 3.1.5 (unreleased)
+## Achieve 3.1.5 (2026-12-06)
 
 - Delegated HTTP/1.x CONNECT to application listeners on the native Node.js
   servers returned by `listen()` and `slisten()`. Achieve no longer sends its
