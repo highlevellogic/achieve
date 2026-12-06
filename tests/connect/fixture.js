@@ -1,58 +1,55 @@
-const path = require("path");
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const http = require("node:http");
+const https = require("node:https");
+const net = require("node:net");
+const path = require("node:path");
 const achieve = require("../../achieve");
 
-const scenario = process.env.ACHIEVE_CONNECT_SCENARIO;
+const protocol = process.env.ACHIEVE_CONNECT_SCENARIO;
+const h2 = protocol === "http2";
+const secure = protocol === "https";
 const port = Number(process.env.ACHIEVE_CONNECT_PORT);
-
-function send(message) {
-    if (process.send) process.send(message);
-}
-
-if (scenario === "http2") {
-    achieve.setLogging(false);
-} else {
-    achieve.setLogPath(process.env.ACHIEVE_CONNECT_LOG_PATH);
-    achieve.setLogging("server", "access");
-}
-
+achieve.setLogging(false);
 achieve.setAppPath(path.join(__dirname,"..","request_path","application"));
 
-const server = scenario === "http2"
-    ? achieve.listen2(port)
-    : achieve.listen(port);
-
-if (!server) {
-    send({type:"failure",message:"listener did not start"});
-    process.exit(1);
-}
-
-if (scenario === "output-error") {
-    server.prependListener("connect",function (req,socket) {
-        const realEnd = socket.end;
-        socket.end = function () {
-            socket.end = realEnd;
-            throw new Error("injected CONNECT output failure");
-        };
-    });
-} else if (scenario === "internal-error") {
-    server.prependListener("connect",function (req) {
-        Object.defineProperty(req,"rawHeaders",{
-            configurable:true,
-            get:function () {
-                throw new Error("injected CONNECT internal failure");
-            }
+// Achieve's startup API takes a port. Bind only this fixture to loopback.
+const listen = net.Server.prototype.listen;
+net.Server.prototype.listen = function (port) {
+    return listen.call(this,port,"127.0.0.1");
+};
+let server;
+try {
+    if (secure) {
+        server = achieve.slisten({
+            httpsPort:port,
+            key:fs.readFileSync(path.join(__dirname,"..","logging","test-key.pem")),
+            cert:fs.readFileSync(path.join(__dirname,"..","logging","test-cert.pem"))
         });
+    } else {
+        server = h2 ? achieve.listen2(port) : achieve.listen(port);
+    }
+} finally {
+    net.Server.prototype.listen = listen;
+}
+assert.ok(server,"listener did not start");
+if (!h2) {
+    assert.ok(server instanceof (secure ? https.Server : http.Server));
+    assert.equal(server.listenerCount("connect"),0);
+    server.prependListener("request",request => assert.notEqual(request.method,"CONNECT"));
+    server.once("connect",(request,socket) => {
+        assert.equal(request.method,"CONNECT");
+        assert.equal(request.url,"example.test:443");
+        socket.end("HTTP/1.1 403 Forbidden\r\nX-Connect-Handler: application\r\n" +
+            "Connection: close\r\nContent-Length: 0\r\n\r\n");
     });
 }
 
-server.once("listening",function () {
-    send({type:"ready",port:port});
-});
-
-process.on("message",function (message) {
+server.once("listening",() => process.send({type:"ready",port}));
+process.on("message",message => {
     if (message !== "shutdown") return;
-    server.close(function (err) {
-        send({type:"stopped",error:err ? err.message : undefined});
-        if (process.connected) process.disconnect();
+    server.close(err => {
+        process.send({type:"stopped",error:err?.message});
+        process.disconnect();
     });
 });

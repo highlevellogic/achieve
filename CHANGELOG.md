@@ -1,5 +1,12 @@
 # Changelog
 
+## Achieve 3.1.5 (unreleased)
+
+- Delegated HTTP/1.x CONNECT to application listeners on the native Node.js
+  servers returned by `listen()` and `slisten()`. Achieve no longer sends its
+  built-in CONNECT rejection. `registerMethod()` continues to reject CONNECT,
+  with a diagnostic that explains the server event. HTTP/2 handling is unchanged.
+
 ## Achieve 3.1.2
 
 - Optimized eligible static-file resolution with a descriptor-first path,

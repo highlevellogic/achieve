@@ -191,7 +191,7 @@ achieve.listen(8989);</code></pre>
 <section>
 <h2 id="registerMethod"><code>registerMethod()</code> - register a custom implementation of an HTTP method</h2>
 
-<p>GET, HEAD, POST, and OPTIONS are implemented by Achieve. Other valid HTTP methods, standard or non-standard, can be registered with your own implementation. CONNECT is reserved for server-level handling and cannot be registered as an application method.</p>
+<p>GET, HEAD, POST, and OPTIONS are implemented by Achieve. Other valid HTTP methods, standard or non-standard, can be registered with your own implementation. CONNECT cannot be registered as an application method. Starting with Achieve 3.1.5, applications can handle HTTP/1.x CONNECT through Node.js’s separate <code>connect</code> server event. See <a href="methods.htm">HTTP methods</a>.</p>
 
 <p>Registration uses method name and path to implementing servlet.</p>
 

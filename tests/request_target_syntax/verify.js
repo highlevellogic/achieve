@@ -93,8 +93,6 @@ async function verify(protocol,index) {
             }
             const badHost=await rawRequest(protocol==='https',port,'/index.html','GET','bad host');
             test('Host rejection unchanged',()=>assert.equal(badHost.status,400));
-            const connect=await rawRequest(protocol==='https',port,'example.test:443','CONNECT');
-            test('CONNECT unchanged',()=>assert.equal(connect.status,501));
         }
         test('no uncaught/unhandled errors',()=>assert.equal(stderr,''));
     } finally {

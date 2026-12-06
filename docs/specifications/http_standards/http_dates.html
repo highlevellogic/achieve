@@ -30,7 +30,7 @@
 <li><strong>SHOULD:</strong> A generated <code>Date</code> value approximates the message generation time.</li>
 <li><strong>MUST:</strong> An origin server with a clock generates <code>Date</code> on 2xx, 3xx, and 4xx responses; it <strong>MAY</strong> generate it on 1xx and 5xx responses, as specified by <a href="https://www.rfc-editor.org/rfc/rfc9110.html#section-6.6.1">§6.6.1</a>.</li>
 </ul>
-<p>For static and audiovisual processing, Achieve records one origination instant, writes its <code>Date</code> value, and uses that same instant when clamping future modification metadata. For ordinary Node-generated responses, Node's response serializer supplies its automatic <code>Date</code> field unless application code deliberately changes that native behavior. Achieve's direct unsupported-CONNECT response also generates a current IMF-fixdate value.</p>
+<p>For static and audiovisual processing, Achieve records one origination instant, writes its <code>Date</code> value, and uses that same instant when clamping future modification metadata. For ordinary Node-generated responses, Node's response serializer supplies its automatic <code>Date</code> field unless application code deliberately changes that native behavior. The earlier assessed release also generated a current IMF-fixdate for its built-in CONNECT rejection. Starting with 3.1.5, HTTP/1.x CONNECT responses are application-owned.</p>
 
 <h2>Last-Modified generation</h2>
 <ul>

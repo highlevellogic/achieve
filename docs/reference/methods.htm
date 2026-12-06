@@ -100,9 +100,10 @@ footer { padding:1.5% 5%; box-sizing:border-box; border-top:solid blue thick; }
 
 <h2>Restrictions and unsupported methods</h2>
 
-<p>An unregistered method receives <code>501 Not Implemented</code>.</p>
+<p>An unregistered method dispatched through ordinary request handling receives <code>501 Not Implemented</code>.</p>
 
-<p><code>GET</code>, <code>HEAD</code>, <code>POST</code>, <code>OPTIONS</code>, and <code>CONNECT</code> cannot be registered. A custom method name must be a valid HTTP token, and each method name can be registered only once. Method names are matched exactly; registration does not normalize their case.</p>
+<p>Achieve implements <code>GET</code>, <code>HEAD</code>, <code>POST</code>, and <code>OPTIONS</code>; these methods cannot be registered. A custom method name must be a valid HTTP token, and each method name can be registered only once. Method names are matched exactly; registration does not normalize their case.</p>
+<p>Starting with Achieve 3.1.5, Achieve installs no default HTTP/1.x CONNECT handler. Node.js dispatches CONNECT through the native server's <code>connect</code> event, separate from ordinary servlet requests. <code>registerMethod()</code> rejects <code>CONNECT</code> regardless of case. Attach an application listener to the native Node.js server returned by <code>listen()</code> or <code>slisten()</code>. The independent <a href="https://www.npmjs.com/package/achieve-proxy">achieve-proxy</a> module is optional and supplies CONNECT tunneling with programmable authentication and authorization.</p>
 
 <p>The handler path must remain within the configured application space and identify a supported servlet file. Registration rejects invalid handler paths. If a registered handler cannot be loaded or executed, Achieve handles the error and returns a <code>500</code> response when possible.</p>
 

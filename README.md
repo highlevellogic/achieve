@@ -166,6 +166,14 @@ exports.servlet = function (session) {
 
 <p>See the <a href="https://highlevellogic.github.io/achieve/reference/methods.htm">HTTP Methods Reference</a>.</p>
 
+### HTTP/1.x CONNECT
+
+The independent [achieve-proxy](https://www.npmjs.com/package/achieve-proxy) module adds HTTP CONNECT tunneling with programmable authentication and authorization to Achieve's ready-to-use HTTP or HTTPS server.
+
+Beginning with Achieve 3.1.5, `listen()` and `slisten()` return native Node.js server objects without an installed CONNECT listener, allowing `achieve-proxy` or another application-provided handler to attach directly to the server's `connect` event.
+
+CONNECT bypasses ordinary Servlet routing and cannot be registered through `registerMethod()`. Neither package requires the other.
+
 <h2><a id="server-logging-and-diagnostics" name="server-logging-and-diagnostics"></a>Server logging and diagnostics</h2>
 
 <p>Achieve displays startup and configuration information on the console. In development mode, it also provides diagnostic information when managed requests encounter errors. Production mode suppresses these developer-oriented request diagnostics.</p>
