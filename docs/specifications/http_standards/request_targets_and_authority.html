@@ -44,7 +44,7 @@
 <p>See <a href="https://github.com/highlevellogic/achieve/blob/master/tests/README_TESTS.txt">Achieve HTTP conformance testing</a> and the <a href="../evidence.html">assessment evidence index</a>.</p>
 
 <h2>Limits</h2>
-<p>Achieve does not implement successful CONNECT tunnels. Its accepted public routes are origin-server paths, not a general forward-proxy interface. Parser failures that occur before Node constructs a request object can only be handled through the limited parser-error information exposed by the runtime.</p>
+<p>Achieve does not implement CONNECT tunnels. Starting with 3.1.5, HTTP/1.x CONNECT handling and any authority validation beyond Node.js parsing belong to application-provided <code>connect</code> listeners. The earlier authority-form rejection tests describe the assessed release. Its accepted public routes are origin-server paths, not a general forward-proxy interface. Parser failures that occur before Node constructs a request object can only be handled through the limited parser-error information exposed by the runtime.</p>
 </main>
 <footer><a class="packageLink" href="https://www.npmjs.com/package/achieve">Achieve on npm</a><br><a class="packageLink" href="https://github.com/highlevellogic/achieve">Achieve on GitHub</a><br><a class="packageLink" href="https://github.com/highlevellogic/achieve/discussions">Achieve Discussions</a><br><a class="packageLink" href="https://github.com/highlevellogic/achieve/issues">Report bugs on GitHub Issues</a></footer>
 </body></html>

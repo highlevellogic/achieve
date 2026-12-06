@@ -226,8 +226,9 @@ ignored.
 
 Containment, malformed request-target, Host-field, and HTTP/2 checks require a
 native HTTP client or focused harness rather than a browser page. CONNECT
-authority validation, controlled rejection, socket closure, logging, and
-deprecation behavior are verified with:
+delegation is verified over loopback HTTP and HTTPS using a native Node.js
+listener alongside ordinary servlet traffic. The same verifier retains the
+HTTP/2 rejection control:
 
     node tests/connect/verify.js
 

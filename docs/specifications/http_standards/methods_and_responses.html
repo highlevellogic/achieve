@@ -51,7 +51,7 @@ body{margin:0;padding:0;background-color:lightblue;font-family:Arial,sans-serif}
 <p>See <a href="https://github.com/highlevellogic/achieve/blob/master/tests/README_TESTS.txt">Achieve HTTP conformance testing</a> for the stable test-suite entry point.</p>
 
 <h2>Limits</h2>
-<p>Achieve does not implement successful CONNECT tunneling. Registered methods are global method handlers rather than URL-specific routes, and their request bodies are not automatically parsed. Direct manipulation below the supported Node response API is outside Achieve's managed completion contract.</p>
+<p>Achieve does not implement CONNECT tunneling. Since 3.1.5, HTTP/1.x CONNECT uses application-provided Node.js <code>connect</code> listeners. The focused verifier covers delegation and ordinary servlet coexistence over HTTP and HTTPS. The HTTP/2 behavior described above is unchanged. Registered methods are global method handlers rather than URL-specific routes, and their request bodies are not automatically parsed. Direct manipulation below the supported Node response API is outside Achieve's managed completion contract.</p>
 </main>
 <footer><a class="packageLink" href="https://www.npmjs.com/package/achieve">Achieve on npm</a><br><a class="packageLink" href="https://github.com/highlevellogic/achieve">Achieve on GitHub</a><br><a class="packageLink" href="https://github.com/highlevellogic/achieve/discussions">Achieve Discussions</a><br><a class="packageLink" href="https://github.com/highlevellogic/achieve/issues">Report bugs on GitHub Issues</a></footer>
 </body>

@@ -533,12 +533,19 @@ exports.setPathMap = function (configured) {
   if (pathMap === undefined) pathMap=new Map();
   for (let [publicPath,targetPath] of validated) pathMap.set(publicPath,targetPath);
 };
-const achieveOwnedMethods = new Set(["GET","HEAD","POST","OPTIONS","CONNECT"]);
+const achieveOwnedMethods = new Set(["GET","HEAD","POST","OPTIONS"]);
 const advertisedBuiltInMethods = ["GET","HEAD","POST","OPTIONS"];
 const httpTokenPattern = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/;
 exports.registerMethod = function (method,servletPath) {
   if (typeof method !== "string" || method.length === 0) throw new TypeError("registerMethod() requires a nonempty method string.");
   if (!httpTokenPattern.test(method)) throw new TypeError("registerMethod() requires a valid HTTP method token.");
+  if (method.toUpperCase() === "CONNECT") {
+    throw new RangeError(
+      "CONNECT cannot be registered as a servlet method. " +
+      "Node.js handles CONNECT through a separate server event. " +
+      "Consider using achieve-proxy instead."
+    );
+  }
   if (achieveOwnedMethods.has(method.toUpperCase())) throw new RangeError(method + " is implemented by Achieve and cannot be registered.");
   if (registeredMethods.has(method)) throw new RangeError(method + " is already registered.");
   if (typeof servletPath !== "string" || servletPath.length === 0) throw new TypeError("registerMethod() requires a nonempty servlet path string.");
@@ -1549,7 +1556,7 @@ exports.slisten = function (ioptions) {
   if (!initializeLogging()) return;
   
   server = https.createServer(ioptions, achieveApp);
-  handleConnectRequests(server);
+  // Since 3.1.5, application-provided Node.js connect listeners handle HTTP/1.x CONNECT.
   attachStartupLogging(server,"https",sport);
   server.listen(sport);
   displayMimeTypes();
@@ -1584,7 +1591,7 @@ exports.listen = function (port) {
   if (!initializeLogging()) return;
   
   server = http.createServer(achieveApp);
-  handleConnectRequests(server);
+  // Since 3.1.5, application-provided Node.js connect listeners handle HTTP/1.x CONNECT.
   attachStartupLogging(server,"http",port);
   server.listen(port);
   displayMimeTypes();

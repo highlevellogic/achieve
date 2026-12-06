@@ -1,6 +1,6 @@
 {
   "name": "achieve",
-  "version": "3.1.4",
+  "version": "3.1.5",
   "description": "A ready-to-use Node.js HTTP server for static and dynamic content.",
   "main": "./achieve.js",
   "exports": "./achieve.js",
