@@ -1,5 +1,10 @@
 # Changelog
 
+## Achieve 3.1.6 (2026-12-10)
+
+- Documentation only: clarified that Achieve testing and review cover
+  standards compliance, security, reliability, and performance.
+
 ## Achieve 3.1.5 (2026-12-06)
 
 - Delegated HTTP/1.x CONNECT to application listeners on the native Node.js
