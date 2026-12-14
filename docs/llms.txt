@@ -4,7 +4,7 @@
 
 Achieve is a lightweight web and HTTP application server for Node.js. It supplies the server infrastructure around an application: static-file serving, automatic URL mapping, common HTTP request and response processing, JavaScript backend handlers, development-time source reloading, and optional production-oriented facilities.
 
-Achieve follows the traditional HTTP application-server model. In this reusable HTTP environment, the server maps URLs to resources in the configured application directory, serves static files, and invokes Servlets for dynamic requests. In a typical Express application, routes and middleware are configured in application code. Evaluate both approaches against the application’s requirements.
+Achieve follows the traditional HTTP application-server model. In this reusable HTTP environment, the server maps URLs to resources in the configured application directory, serves static files, and invokes Servlets for dynamic requests. In a typical Express application, routes and middleware are configured in application code. Evaluate both approaches against the application's requirements.
 
 JavaScript Servlets are Achieve's backend request handlers. An application exports `servlet(session)` from a CommonJS or ES module, and Achieve invokes it when the corresponding URL is requested. Servlets can use ordinary Node.js modules and npm packages. The file-oriented application model provides minimal boilerplate and usually requires no additional HTTP framework or middleware layer.
 
@@ -57,31 +57,37 @@ http://127.0.0.1:8989/hello.jss.mjs. The response is `Hello World!`.
 
 ## Getting Started
 
-- [Documentation index](https://highlevellogic.github.io/achieve/index.htm)
-- [Starting the server](https://highlevellogic.github.io/achieve/start/startup.htm)
-- [Introduction to JavaScript Servlets](https://highlevellogic.github.io/achieve/start/servlets.htm)
-- [Handling request input](https://highlevellogic.github.io/achieve/start/input.htm)
+- [Achieve overview](https://hll.nu/achieve/)
+- [Documentation index](https://hll.nu/achieve/documentation.htm)
+- [Starting the server](https://hll.nu/achieve/start/startup.htm)
+- [Introduction to JavaScript Servlets](https://hll.nu/achieve/start/servlets.htm)
+- [Handling request input](https://hll.nu/achieve/start/input.htm)
 
 ## Technical Reference
 
-- [Configuration](https://highlevellogic.github.io/achieve/reference/config.htm)
-- [Routing and application-space security](https://highlevellogic.github.io/achieve/reference/routing.htm)
-- [JavaScript Servlets](https://highlevellogic.github.io/achieve/reference/servlets.htm)
-- [Servlet Session API](https://highlevellogic.github.io/achieve/reference/session.htm)
-- [HTTP methods](https://highlevellogic.github.io/achieve/reference/methods.htm)
-- [Static resources, caching, ranges, and compression](https://highlevellogic.github.io/achieve/reference/static.htm)
+- [Configuration](https://hll.nu/achieve/reference/config.htm)
+- [Routing and application-space security](https://hll.nu/achieve/reference/routing.htm)
+- [JavaScript Servlets](https://hll.nu/achieve/reference/servlets.htm)
+- [Servlet Session API](https://hll.nu/achieve/reference/session.htm)
+- [HTTP methods](https://hll.nu/achieve/reference/methods.htm)
+- [Static resources, caching, ranges, and compression](https://hll.nu/achieve/reference/static.htm)
 
 ## Technical Specifications and Evidence
 
-- [Technical specifications and HTTP conformance assessment](https://highlevellogic.github.io/achieve/specifications/index.htm) — Focused descriptions of Achieve behavior and a qualified assessment of Achieve 3.1.0 on Node.js 24.22.2. Known nonconformances and unverified requirements remain documented; the assessment is not a claim of universal HTTP conformance.
-- [Benchmarking methodology and historical measurements](https://highlevellogic.github.io/achieve/engineering/benchmarking.md) — Environment-specific engineering results and interpretation guidance, not performance guarantees.
+- [Technical specifications and HTTP conformance assessment](https://hll.nu/achieve/specifications/index.htm) - Focused descriptions of Achieve behavior and a qualified assessment of Achieve 3.1.0 on Node.js 24.22.2. Known nonconformances and unverified requirements remain documented; the assessment is not a claim of universal HTTP conformance.
+- [Benchmarking methodology and historical measurements](https://hll.nu/achieve/engineering/benchmarking.md) - Environment-specific engineering results and interpretation guidance, not performance guarantees.
 
 ## Examples
 
-- [Achieve examples](https://github.com/highlevellogic/achieve_examples) — Working beginner and advanced applications using Achieve JavaScript Servlets with ordinary Node.js modules, npm packages, and external services.
+- [Achieve examples](https://github.com/highlevellogic/achieve_examples) - Working beginner and advanced applications using Achieve JavaScript Servlets with ordinary Node.js modules, npm packages, and external services.
+
+## Packages
+
+- [Achieve on npm](https://www.npmjs.com/package/achieve): The primary package name for the Achieve server.
+- [achieve-http-server on npm](https://www.npmjs.com/package/achieve-http-server): An alternative npm package name supplying the same Achieve server implementation.
+- [achieve-proxy documentation](https://hll.nu/achieve/achieve-proxy.htm) and [achieve-proxy on npm](https://www.npmjs.com/package/achieve-proxy): An optional, independent package for HTTP/1.x CONNECT tunneling with application-controlled authentication and authorization. With Achieve 3.1.5 or later, it can attach to the native Node.js server returned by `listen()` or `slisten()`.
 
 ## Additional Resources
 
-- [Achieve on npm](https://www.npmjs.com/package/achieve)
 - [Achieve source repository](https://github.com/highlevellogic/achieve)
 - [Agent documentation guide](https://github.com/highlevellogic/achieve/blob/master/docs/AGENTS.md)

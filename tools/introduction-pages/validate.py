@@ -48,6 +48,32 @@ codes = [l['code'] for l in manifest]
 assert len(codes) == len(set(codes)) and codes[:2] == ['en', 'de']
 assert all(re.fullmatch(r'[a-z]{2}', code) for code in codes)
 CANONICAL_BASE = 'https://hll.nu/achieve/'
+DESCRIBEDBY = CANONICAL_BASE + 'llms.txt'
+
+class Discovery(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.in_head = False
+        self.links = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == 'head':
+            self.in_head = True
+        attrs = dict(attrs)
+        if tag == 'link' and attrs.get('rel') == 'describedby':
+            self.links.append((self.in_head, attrs.get('href')))
+
+    def handle_endtag(self, tag):
+        if tag == 'head':
+            self.in_head = False
+
+for file in (ROOT / 'docs').rglob('*'):
+    if file.suffix not in {'.htm', '.html'} or re.fullmatch(r'google[0-9a-f]+\.html', file.name):
+        continue
+    page = Discovery()
+    page.feed(file.read_text(encoding='utf-8'))
+    assert page.links == [(True, DESCRIBEDBY)], f'{file}: incorrect llms.txt discovery metadata'
+
 expected_alternates = {l['code']: CANONICAL_BASE + l['url'][len(BASE):] for l in manifest}
 expected_alternates['x-default'] = CANONICAL_BASE + 'en/index.htm'
 expected_code = (ROOT / 'tools/introduction-pages/servlet-example.txt').read_text(encoding='utf-8').rstrip()
