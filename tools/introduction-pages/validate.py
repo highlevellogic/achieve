@@ -47,8 +47,9 @@ manifest = json.loads((ROOT / 'tools/introduction-pages/languages.json').read_te
 codes = [l['code'] for l in manifest]
 assert len(codes) == len(set(codes)) and codes[:2] == ['en', 'de']
 assert all(re.fullmatch(r'[a-z]{2}', code) for code in codes)
-expected_alternates = {l['code']: l['url'] for l in manifest}
-expected_alternates['x-default'] = BASE + 'en/index.htm'
+CANONICAL_BASE = 'https://hll.nu/achieve/'
+expected_alternates = {l['code']: CANONICAL_BASE + l['url'][len(BASE):] for l in manifest}
+expected_alternates['x-default'] = CANONICAL_BASE + 'en/index.htm'
 expected_code = (ROOT / 'tools/introduction-pages/servlet-example.txt').read_text(encoding='utf-8').rstrip()
 pages = {}
 for language in manifest:
@@ -76,7 +77,7 @@ for language in manifest:
     alternate_nodes = [a for t, a in page.nodes if t == 'link' and a.get('rel') == 'alternate']
     assert len(alternate_nodes) == len(manifest) + 1
     assert {a['hreflang']: a['href'] for a in alternate_nodes} == expected_alternates
-    assert any(t == 'link' and a.get('rel') == 'canonical' and a.get('href') == language['url'] for t, a in page.nodes)
+    assert [a.get('href') for t, a in page.nodes if t == 'link' and a.get('rel') == 'canonical'] == [expected_alternates[lang]]
     assert sum(t == 'nav' for t, _ in page.nodes) == 1
     nav_links = [a for t, a in page.nodes if t == 'a' and a.get('class') == 'packageLink' and a.get('lang')]
     assert len(nav_links) == len(manifest)
@@ -121,7 +122,7 @@ toc = Page(toc_file)
 toc.feed(toc_text)
 toc.close()
 assert not toc.stack
-assert [a.get('href') for t, a in toc.nodes if t == 'link' and a.get('rel') == 'canonical'] == [BASE]
+assert [a.get('href') for t, a in toc.nodes if t == 'link' and a.get('rel') == 'canonical'] == [CANONICAL_BASE + 'documentation.htm']
 section = re.search(r'<h2>Achieve in other languages</h2>\s*<ul class="docList">([\s\S]*?)</ul>', toc_text).group(1)
 section_page = Page(toc_file)
 section_page.feed(section)

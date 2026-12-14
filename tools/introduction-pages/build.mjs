@@ -17,15 +17,17 @@ for (const language of languages) {
 }
 const english = languages.find(l => l.code === 'en');
 if (!english) throw new Error('English x-default is required');
-const alternates = languages.map(l => `<link rel="alternate" hreflang="${l.code}" href="${escape(l.url)}">`);
-alternates.push(`<link rel="alternate" hreflang="x-default" href="${escape(english.url)}">`);
+const canonicalBase = 'https://hll.nu/achieve/';
+const canonicalUrl = language => new URL(language.url.slice(base.length), canonicalBase).href;
+const alternates = languages.map(l => `<link rel="alternate" hreflang="${l.code}" href="${escape(canonicalUrl(l))}">`);
+alternates.push(`<link rel="alternate" hreflang="x-default" href="${escape(canonicalUrl(english))}">`);
 // Prepare all pages before writing, so missing fragments cannot leave a partial build.
 const pages = [];
 for (const language of languages) {
   const body = (await readFile(local(language.source), 'utf8')).trimEnd();
   if (body.split('{{SERVLET_EXAMPLE}}').length !== 2) throw new Error(`Expected one example in ${language.source}`);
   const values = {
-    LANG: language.code, URL: escape(language.url), TITLE: escape(language.title), DESCRIPTION: escape(language.description),
+    LANG: language.code, URL: escape(canonicalUrl(language)), TITLE: escape(language.title), DESCRIPTION: escape(language.description),
     DOCS_LABEL: escape(language.footer.docs), NPM_LABEL: escape(language.footer.npm), GITHUB_LABEL: escape(language.footer.github),
     LANGUAGE_NAV: [
       '<nav><details>',
