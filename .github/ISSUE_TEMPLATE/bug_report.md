@@ -1,32 +1,21 @@
 ---
 name: Bug report
-about: Create a report to help us improve
-
+about: Report unexpected behavior in Achieve
 ---
 
-**Describe the bug**
-A clear and concise description of what the bug is.
+Potential security vulnerability? Please [report it privately](https://github.com/highlevellogic/achieve/security/policy).
 
-**To Reproduce**
-Steps to reproduce the behavior (do you have code?)
+## Expected and observed behavior
 
+What did you expect to happen? What happened instead? Include relevant errors or logs with sensitive information removed.
 
-**Expected behavior**
-A clear and concise description of what you expected to happen.
+## Environment
 
-**Screenshots**
-If applicable, add screenshots to help explain your problem.
+- Achieve package (`achieve` or `achieve-http-server`) and version
+- Node.js version (`node --version`)
+- Operating system
+- Relevant server configuration and, if applicable, the client or HTTP protocol used
 
-**Desktop (please complete the following information):**
- - OS: [e.g. iOS]
- - Browser [e.g. chrome, safari]
- - Version [e.g. 22]
+## Steps to reproduce
 
-**Smartphone (please complete the following information):**
- - Device: [e.g. iPhone6]
- - OS: [e.g. iOS8.1]
- - Browser [e.g. stock browser, safari]
- - Version [e.g. 22]
-
-**Additional context**
-Add any other context about the problem here.
+Share steps and, where practical, the smallest example that shows the problem. A description is welcome if you cannot share code.

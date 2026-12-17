@@ -1,17 +1,14 @@
 ---
 name: Feature request
-about: Suggest an idea for this project
-
+about: Suggest an improvement to Achieve
 ---
 
-**Is your feature request related to a problem? Please describe.**
-A clear and concise description of what the problem is. Ex. I'm always frustrated when [...]
+Potential security vulnerability? Please [report it privately](https://github.com/highlevellogic/achieve/security/policy).
 
-**Describe the solution you'd like**
-A clear and concise description of what you want to happen.
+## What would you like to do?
 
-**Describe alternatives you've considered**
-A clear and concise description of any alternative solutions or features you've considered.
+Describe the use case and any difficulty with the current behavior.
 
-**Additional context**
-Add any other context or screenshots about the feature request here.
+## Proposed improvement
+
+What behavior would help? Share any alternatives or trade-offs you have considered. An implementation proposal is optional.
