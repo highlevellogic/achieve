@@ -43,29 +43,29 @@ footer { padding:1.5% 5%; box-sizing:border-box; border-top:solid blue thick; }
 
 <p>The session object provides:</p>
 
-<pre><code>session.request
+<pre><code><a href="#request">session.request</a>
 // complete Node.js HTTP request object
 
-session.response
+<a href="#response">session.response</a>
 // complete Node.js HTTP response object
 
-session.params
+<a href="#params">session.params</a>
 // request parameters parsed by achieve
 
-session.load()
+<a href="#load">session.load()</a>
 // loads backend JavaScript modules within achieve's processing mechanisms
 
-session.autoEnd
+<a href="#autoEnd">session.autoEnd</a>
 // controls whether achieve completes normal responses
 
-session.dirPath
+<a href="#dirPath">session.dirPath</a>
 // directory containing the current servlet
 
-session.appPath
+<a href="#appPath">session.appPath</a>
 // root of the application space</code></pre>
 
 <section>
-<h2>session.params</h2>
+<h2 id="params">session.params</h2>
 
 <p><code>session.params</code> contains request parameters that achieve has parsed for the servlet.</p>
 
@@ -79,7 +79,7 @@ session.appPath
 </section>
 
 <section>
-<h2>session.request</h2>
+<h2 id="request">session.request</h2>
 
 <p><code>session.request</code> is the complete Node.js HTTP request object for the current request.</p>
 
@@ -87,7 +87,7 @@ session.appPath
 </section>
 
 <section>
-<h2>session.response</h2>
+<h2 id="response">session.response</h2>
 
 <p><code>session.response</code> is the complete Node.js HTTP response object for the current request.</p>
 
@@ -97,7 +97,7 @@ session.appPath
 </section>
 
 <section>
-<h2>session.autoEnd</h2>
+<h2 id="autoEnd">session.autoEnd</h2>
 
 <p><code>session.autoEnd</code> is a Boolean property that controls who is responsible for completing a normal HTTP response.</p>
 
@@ -120,7 +120,7 @@ session.appPath
 </section>
 
 <section>
-<h2>session.load()</h2>
+<h2 id="load">session.load()</h2>
 
 <p><code>session.load()</code> loads additional backend JavaScript modules within achieve's servlet processing mechanisms.</p>
 
@@ -142,7 +142,7 @@ session.load("helper.jss.cjs");</code></pre>
 </section>
 
 <section>
-<h2>session.dirPath</h2>
+<h2 id="dirPath">session.dirPath</h2>
 
 <p><code>session.dirPath</code> is the directory containing the currently executing servlet.</p>
 
@@ -150,7 +150,7 @@ session.load("helper.jss.cjs");</code></pre>
 </section>
 
 <section>
-<h2>session.appPath</h2>
+<h2 id="appPath">session.appPath</h2>
 
 <p><code>session.appPath</code> is the root of the application space.</p>
 
