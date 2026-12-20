@@ -1,5 +1,11 @@
 # Changelog
 
+## Achieve 3.1.7
+
+- Separate automatic HTTP response completion from servlet error handling,
+  ensuring consistent protection against rejected Promises regardless of the
+  autoEnd setting.
+
 ## Achieve 3.1.6 (2026-12-10)
 
 - Documentation only: clarified that Achieve testing and review cover

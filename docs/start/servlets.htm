@@ -171,7 +171,8 @@ You can take responsibility for completing the HTTP response by setting
 <code>session.autoEnd</code> to <code>false</code>. This is required when the
 servlet returns before an asynchronous process has completed. After the servlet
 returns, your application is responsible for completing the response and
-handling errors in the continuing asynchronous work.
+handling errors in asynchronous work that is neither returned nor awaited.
+Achieve continues to handle errors propagated through the servlet and its returned Promise.
 </p>
 
 <pre><code>exports.servlet = function(session) {

@@ -43,7 +43,7 @@
   session.response.write("Hello ");
   session.response.end("World!");
 };</code></pre>
-<p>Achieve then does not inspect the returned value or Promise for normal completion. Ordinary <code>async</code>/<code>await</code> does not require this setting; returning the Promise is the simpler managed form.</p>
+<p>Achieve ignores successful returned values and Promise results for normal completion, while continuing to observe returned Promises and thenables for rejection. Ordinary <code>async</code>/<code>await</code> does not require changing <code>autoEnd</code>.</p>
 
 <h2>Errors and diagnostics</h2>
 <p>Achieve catches synchronous load or invocation errors and rejection of the returned Promise. Before headers are sent, it can generate its managed 500 response and record the server-side diagnostic. After headers are sent, it reports the error and terminates an incomplete response rather than attempting to replace it with a new 500. Detached asynchronous errors that occur after the servlet contract has ended are the application's responsibility.</p>

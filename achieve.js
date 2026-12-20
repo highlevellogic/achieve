@@ -2595,10 +2595,6 @@ function invokeServlet(request,response,fileInfo,myApp,params,sendBody = true) {
     let boundLoader=load.bind(loaderState);
     context=new Context(request,response,params,fileInfo.dirPath,fileInfo.basePath,boundLoader);
     let content=myApp.servlet(context);
-    if (!context.autoEnd) {
-      applicationOwned();
-      return;
-    }
     if (content !== null &&
         (typeof content === "object" || typeof content === "function") &&
         typeof content.then === "function") {

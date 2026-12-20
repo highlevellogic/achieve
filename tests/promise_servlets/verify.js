@@ -23,18 +23,19 @@ function waitForMessage(child,event) {
     });
 }
 
-function httpRequest(protocol,method,target) {
+function httpRequest(protocol,method,target,agent) {
     return new Promise(function (resolve,reject) {
         const transport=protocol === "https" ? https : http;
         let settled=false;
         function finish(value) { if (!settled) { settled=true; resolve(value); } }
         const request=transport.request({
-            host:"127.0.0.1",port:ports[protocol],method:method,path:target,rejectUnauthorized:false
+            host:"127.0.0.1",port:ports[protocol],method:method,path:target,rejectUnauthorized:false,agent
         },function (response) {
             const chunks=[];
+            const socket=response.socket;
             response.on("data",chunk => chunks.push(chunk));
             response.on("end",function () {
-                finish({status:response.statusCode,headers:response.headers,body:Buffer.concat(chunks).toString("utf8"),aborted:false});
+                finish({status:response.statusCode,headers:response.headers,body:Buffer.concat(chunks).toString("utf8"),aborted:false,socket});
             });
             response.on("aborted",function () {
                 finish({status:response.statusCode,headers:response.headers,body:Buffer.concat(chunks).toString("utf8"),aborted:true});
@@ -46,34 +47,42 @@ function httpRequest(protocol,method,target) {
     });
 }
 
-function http2Request(protocol,method,target) {
+function http2Request(protocol,method,target,session) {
     return new Promise(function (resolve,reject) {
         const secure=protocol === "http2s";
-        const client=http2.connect((secure ? "https" : "http")+"://127.0.0.1:"+ports[protocol],{
+        const client=session || http2.connect((secure ? "https" : "http")+"://127.0.0.1:"+ports[protocol],{
             rejectUnauthorized:false
         });
         const stream=client.request({":method":method,":path":target});
         const chunks=[];
-        let status;
+        let status,responseHeaders;
         let settled=false;
         function finish(value) {
             if (settled) return;
             settled=true;
-            client.close();
+            if (!session) client.close();
             resolve(value);
         }
         client.on("error",reject);
-        stream.on("response",headers => { status=headers[":status"]; });
+        stream.on("response",headers => { status=headers[":status"]; responseHeaders=headers; });
         stream.on("data",chunk => chunks.push(chunk));
         stream.on("end",function () {
-            finish({status:status,headers:undefined,body:Buffer.concat(chunks).toString("utf8"),aborted:false});
+            const body=Buffer.concat(chunks);
+            const incomplete=method !== "HEAD" && responseHeaders?.["content-length"] !== undefined &&
+                body.length !== Number(responseHeaders["content-length"]);
+            finish({status:status,headers:responseHeaders,body:body.toString("utf8"),aborted:stream.rstCode !== 0 || incomplete});
         });
         stream.on("aborted",function () {
             finish({status:status,headers:undefined,body:Buffer.concat(chunks).toString("utf8"),aborted:true});
         });
         stream.on("error",function (error) {
+            if (status !== undefined && stream.rstCode !== 0) {
+                finish({status,body:Buffer.concat(chunks).toString("utf8"),aborted:true});
+                return;
+            }
             if (!settled) { client.destroy(); reject(error); }
         });
+        stream.setTimeout(5000,()=> { client.destroy(); if (!settled) reject(new Error("HTTP/2 request timeout")); });
         stream.end();
     });
 }
@@ -143,6 +152,39 @@ async function runProtocol(protocol) {
         await expect(protocol,"GET","/servlets/synchronous.jss.cjs?kind=allow-ended-throw",203,"synchronous already ended");
         await expect(protocol,"GET","/servlets/synchronous.jss.cjs?kind=allow-timer",203,"detached timer owned");
         await expect(protocol,"GET","/health.txt",200,"healthy\n");
+
+        const owned="/servlets/promise.jss.cjs?kind=";
+        response=await request(protocol,"GET",owned+"owned-reject");
+        checkApplicationError(response,"OWNED_FAILURE_owned-reject","servlets/promise.jss.cjs");
+        response=await request(protocol,"GET","/servlets/synchronous.jss.cjs?kind=owned-thenable");
+        checkApplicationError(response,"OWNED_THENABLE_FAILURE","servlets/synchronous.jss.cjs");
+        response=await request(protocol,"GET",owned+"owned-headers-reject");
+        assert.strictEqual(response.status,200);
+        assert.strictEqual(response.body,"prefix");
+        assert(response.aborted,"owned rejection must terminate incomplete response");
+        const h2=protocol.startsWith("http2");
+        const connection=h2
+            ? http2.connect((protocol==="http2s"?"https":"http")+"://127.0.0.1:"+ports[protocol],{rejectUnauthorized:false})
+            : new (protocol==="https"?https.Agent:http.Agent)({keepAlive:true,maxSockets:1,rejectUnauthorized:false});
+        try {
+            const send=target=>h2?http2Request(protocol,"GET",target,connection):httpRequest(protocol,"GET",target,connection);
+            const ended=await send(owned+"owned-ended-reject");
+            assert.strictEqual(ended.status,200);
+            assert.strictEqual(ended.body,"already ended");
+            assert(!ended.aborted);
+            await new Promise(resolve=>setTimeout(resolve,150));
+            const health=await send("/health.txt");
+            assert.strictEqual(health.status,200);
+            assert.strictEqual(health.body,"healthy\n");
+            if (!h2) assert.strictEqual(health.socket,ended.socket,"connection must remain reusable");
+        } finally {
+            connection.destroy();
+        }
+        for (const marker of ["owned-reject","owned-headers-reject","owned-ended-reject"]) {
+            assert(output.includes("OWNED_FAILURE_"+marker),protocol+" missing rejection diagnostic "+marker);
+        }
+        assert(output.includes("OWNED_THENABLE_FAILURE"),protocol+" missing thenable diagnostic");
+        console.log("PASS "+protocol+" application-owned rejection lifecycle");
 
         if (protocol === "http") {
             await expect(protocol,"GET","/servlets/promise.jss.cjs?kind=buffer",200,"buffer hello");

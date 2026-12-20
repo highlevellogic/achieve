@@ -24,7 +24,7 @@
 <p>Write, end, and destruction lifecycle behavior remains delegated to the native Node response object. Achieve does not manufacture successful callbacks for writes that Node would reject.</p>
 <h2>Servlet ownership</h2>
 <p>With the default <code>session.autoEnd = true</code>, Achieve waits for a returned Promise and completes the response from its resolved value. Managed synchronous and asynchronous failures reach the same error boundary.</p>
-<p>With <code>session.autoEnd = false</code>, application code owns normal completion. Errors that still propagate through the managed invocation can be handled before headers are sent, but detached asynchronous work after the servlet returns is the application's responsibility. See <a href="servlet_lifecycle.html">JavaScript Servlet Lifecycle</a>.</p>
+<p>With <code>session.autoEnd = false</code>, application code owns normal completion. Errors propagated through servlet loading, execution and returned Promises remain subject to the same error boundary. Asynchronous operations that are neither returned nor awaited remain the application's responsibility. See <a href="servlet_lifecycle.html">JavaScript Servlet Lifecycle</a>.</p>
 <h2>Diagnostics and disclosure</h2>
 <p>Server-side diagnostics retain the underlying error for development or configured persistent logging, including stack information when an Error object is available. Managed catchall failures use a controlled client response; resource-specific errors can report a bounded reason without sending a server-side stack. Development mode adds console diagnostics; persistent production logging is explicitly configured. See <a href="logging.html">Logging in Achieve</a>.</p>
 <h2>Runtime and application boundaries</h2>

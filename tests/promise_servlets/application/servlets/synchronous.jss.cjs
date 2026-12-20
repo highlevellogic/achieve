@@ -36,5 +36,8 @@ exports.servlet=function (session) {
                 session.response.end("detached timer owned");
             },25);
             return "ignored";
+        case "owned-thenable":
+            session.autoEnd=false;
+            return {then(resolve,reject) { reject(new Error("OWNED_THENABLE_FAILURE")); }};
     }
 };

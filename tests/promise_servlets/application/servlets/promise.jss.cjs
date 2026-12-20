@@ -36,6 +36,19 @@ exports.servlet=async function (session) {
                 session.response.end("application caught rejection");
             }
             return "ignored";
+        case "owned-reject":
+        case "owned-headers-reject":
+        case "owned-ended-reject":
+            session.autoEnd=false;
+            if (session.params.kind === "owned-headers-reject") {
+                session.response.setHeader("Content-Length","100");
+                session.response.write("prefix");
+            }
+            if (session.params.kind === "owned-ended-reject") {
+                session.response.end("already ended");
+            }
+            await new Promise(resolve => setTimeout(resolve,50));
+            throw new Error("OWNED_FAILURE_"+session.params.kind);
         case "ended-rejection":
             session.response.end("already ended");
             await Promise.resolve();
