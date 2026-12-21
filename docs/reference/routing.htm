@@ -56,11 +56,11 @@ footer { padding:1.5% 5%; box-sizing:border-box; border-top:solid blue thick; }
 
 <p>For example, using forward slashes as a portable convention (not an achieve requirement):</p>
 
-<pre><code>achieve.setAppPath("C:/projects/myApplication/");</code></pre>
+<pre><code>achieve.setAppPath("./public/");</code></pre>
 
-<p>After this call, <code>C:/projects/myApplication/</code> is the root of the application space and request paths are resolved within that directory.</p>
+<p>After this call, <code>./public/</code>, resolved from the current working directory, is the root of the application space and request paths are resolved within that directory.</p>
 
-<p>Request URL <code>/hello/hello.htm</code> maps to <code>C:/projects/myApplication/hello/hello.htm</code></p>
+<p>Request URL <code>/hello/hello.htm</code> maps to <code>./public/hello/hello.htm</code></p>
 
 <p>TIP: To create a refactoring-friendly private area, reached only from your servlets, use the <code>session.appPath</code> parameter in the servlet.</p>
 

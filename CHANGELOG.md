@@ -1,5 +1,11 @@
 # Changelog
 
+## Achieve 3.1.8
+
+- Improve cross-platform documentation and introductory examples, using portable
+  application paths and clarifying automated Windows and Linux regression
+  testing. The server implementation is unchanged.
+
 ## Achieve 3.1.7
 
 - Separate automatic HTTP response completion from servlet error handling,

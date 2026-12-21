@@ -67,9 +67,9 @@ JavaScript that achieve executes but does not serve as source.
 <p>
 Requests to run a servlet are routed in the same way as static resources.
 For example, when the application space is set in the startup file with
-<code>achieve.setAppPath("c:/appspace/myapp/")</code>, and a client requests
+<code>achieve.setAppPath("./public/")</code>, and a client requests
 <code>/run/servlet.jss</code>, achieve looks for the servlet on the computer
-at <code>c:/appspace/myapp/run/servlet.jss</code>.
+at <code>./public/run/servlet.jss</code> relative to the working directory used to configure the application path.
 See also <a href="../reference/routing.htm">custom routing</a>.
 </p>
 

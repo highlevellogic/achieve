@@ -79,7 +79,7 @@ footer {
 
 <pre><code>const achieve = require("achieve");
 
-achieve.setAppPath("C:/projects/myApplication/public");
+achieve.setAppPath("./public/");
 achieve.setMode("production");
 achieve.setCaching(true);
 achieve.setCompress(true);
@@ -224,11 +224,11 @@ achieve.listen(8989);</code></pre>
 
 <p>The application path is the top of the directory tree of the public application space. Achieve restricts HTTP request path resolution to resources within the application space. Incoming URI request paths are resolved from the app path.</p>
 
-<p>You can set your application space to anywhere the computer can access.</p>
+<p>You can set your application space to any accessible directory. Relative paths are resolved from the current working directory when <code>setAppPath()</code> is called. Create the <code>public/</code> directory in your project before starting the server.</p>
 
-<pre><code>achieve.setAppPath("C:/projects/myApplication/public");</code></pre>
+<pre><code>achieve.setAppPath("./public/");</code></pre>
 
-<p>Now a request to <code>http://localhost:8989/myapp/</code> will be routed to <code>C:/projects/myApplication/public/myapp/</code>.</p>
+<p>Now a request to <code>http://localhost:8989/myapp/</code> will be routed to <code>./public/myapp/</code>.</p>
 
 <p>TIP: To create a refactoring-friendly private area, reached only from your servlets, use the <code>session.appPath</code> parameter in the servlet.</p>
 
@@ -335,7 +335,7 @@ achieve.setLogging(false); // no persistent logging</code></pre>
 
 <p>Default: <code>[startup directory]/logs/</code></p>
 
-<p>An absolute path selects that location directly:</p>
+<p>An absolute path selects that location directly (for example, on Windows):</p>
 
 <pre><code>achieve.setLogPath("c:/path/to/logs/");</code></pre>
 

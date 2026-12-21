@@ -40,7 +40,7 @@ footer { padding:1.5% 5%; box-sizing:border-box; border-top:solid blue thick; }
 <p>achieve supports a variety of options that only work if they are configured or turned on. Only one is mandatory: <code>setAppPath(appPath)</code>. It defines the base directory for public resources—the root of your <strong>application space</strong>.
 Achieve restricts HTTP request path resolution to resources within the application space. Backend programs can still access resources elsewhere on the computer when appropriate. <code>appPath</code> can be any accessible directory.</p>
 
-<p>In the following examples, with default <a href="../reference/routing.htm">routing</a>, request URL <code>/hello/hello.htm</code> maps to <code>c:/my/app/path/hello/hello.htm</code>.</p>
+<p>Create a <code>public/</code> directory in your project. A relative application path is resolved from the current working directory when <code>setAppPath()</code> is called. In the following examples, with default <a href="../reference/routing.htm">routing</a>, request URL <code>/hello/hello.htm</code> maps to <code>./public/hello/hello.htm</code>.</p>
 
 <p>Optional configuration settings appear after <code>setAppPath()</code>. Details on configuration options are given in the <a href="../reference/config.htm">configuration reference</a>.</p>
 
@@ -50,20 +50,20 @@ Achieve restricts HTTP request path resolution to resources within the applicati
 <p>In CommonJS:</p>
 
 <pre><code>const achieve = require("achieve");
-achieve.setAppPath("c:/my/app/path/");
+achieve.setAppPath("./public/");
 // optional settings
-achieve.listen(port);   // port defaults to 80</code></pre>
+achieve.listen(8989);   // port defaults to 80 if omitted</code></pre>
 
 <p>In ESM:</p>
 
 <pre><code>import achieve from "achieve";
-achieve.setAppPath("c:/my/app/path/");
+achieve.setAppPath("./public/");
 // optional settings
-achieve.listen(port);   // port defaults to 80</code></pre>
+achieve.listen(8989);   // port defaults to 80 if omitted</code></pre>
 
-<p>Save the startup file as either <code>start.js</code> (for example) for CommonJS or <code>start.mjs</code> for ESM.</p>
+<p>Save the startup file as <code>start.cjs</code> for CommonJS or <code>start.mjs</code> for ESM in the project directory.</p>
 
-<p>From that directory, run <code>node start</code> for CommonJS or <code>node start.mjs</code> for ESM.</p>
+<p>From the project directory, run <code>node start.cjs</code> for CommonJS or <code>node start.mjs</code> for ESM.</p>
 
 <p>You should see the startup message from achieve. The server is then running.</p>
 </section>
@@ -96,7 +96,7 @@ achieve.listen2(options);</code></pre>
 <section>
 <h2>HTTP/2 without TLS</h2>
 
-<pre><code>achieve.listen2(port); // port defaults to 80</code></pre>
+<pre><code>achieve.listen2(8989); // port defaults to 80 if omitted</code></pre>
 
 <p>HTTPS and HTTP/2 with TLS require a private key and certificate. For HTTPS, <code>httpsPort</code> specifies the port. For HTTP/2 with TLS, <code>http2Port</code> specifies the port. In both cases, the port defaults to 443 when omitted.</p>
 </section>

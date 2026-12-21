@@ -7,6 +7,8 @@
 <p>Achieve is a ready-to-use HTTP server that serves static content and executes backend JavaScript Servlets for dynamic content. Originally developed in 2018 as an easy-to-use server for education,
 Achieve has evolved substantially. Version 3 provides more advanced features and has undergone extensive testing, analysis, and review for <ins><em>standards compliance, security, reliability, and performance</em></ins>.</p>
 
+<p>Automated regression testing is carried out on both Linux (Ubuntu) and Windows.</p>
+
 <p>This document provides a quick introduction and overview of Achieve's features. Tutorials, references, and examples are available in the
  <a href="https://highlevellogic.github.io/achieve/index.htm">project documentation</a>.
  Detailed documentation is also available in <a href="https://highlevellogic.github.io/achieve/specifications/index.htm">technical specifications and HTTP conformance assessment</a>.</p>
@@ -20,10 +22,10 @@ Achieve has evolved substantially. Version 3 provides more advanced features and
 <p>Achieve has a variety of <a href="https://highlevellogic.github.io/achieve/reference/config.htm">configuration options</a>, but only 3 lines are required to run the server. Use either <code>require</code> or <code>import</code>. See <a href="https://highlevellogic.github.io/achieve/start/startup.htm">Starting the server</a> for more details.</p>
 
 <pre><code>const achieve = require("achieve");
-achieve.setAppPath("c:/myapps/");
+achieve.setAppPath("./public/");
 achieve.listen(8989);</code></pre>
 
-<p>In this example, the server is running HTTP. The port has been set to 8989. Application code is stored in <code>c:/myapps/</code>. So, if you have <code>index.html</code> in that directory, it will be served in response to <code>localhost:8989</code>. Content in subdirectories use URLs that follow the directory path, for example: <code>js/main.js</code> will map to <code>c:/myapps/js/main.js</code>.</p>
+<p>In this example, the server is running HTTP on port 8989. Create a <code>public/</code> directory in your project and run the startup file from the project directory. Application resources are stored in <code>./public/</code>, relative to the current working directory. An <code>index.html</code> in that directory will be served in response to <code>localhost:8989</code>. The URL <code>/js/main.js</code> maps to <code>./public/js/main.js</code>.</p>
 
 <p>Achieve also supports <a href="https://highlevellogic.github.io/achieve/start/startup.htm">HTTPS and HTTP/2</a> as well as <a href="https://highlevellogic.github.io/achieve/reference/routing.htm">custom routing options</a>.</p>
 
@@ -33,7 +35,7 @@ achieve.listen(8989);</code></pre>
     /* Your application code here */
 }</code></pre>
 
-<p>If your JavaScript servlet is <code>c:/myapps/servlets/hello.jss</code>, Achieve will load and execute in response to URL <code>servlets/hello.jss</code> – same default routing as static content. Ordinary standards apply, for example a GET request to that servlet could be <code>servlets/hello.jss?name=Richard</code>. Then the name Richard can be accessed using <code>session.params.name</code>.</p>
+<p>If your JavaScript servlet is <code>./public/servlets/hello.jss</code>, Achieve will load and execute it in response to URL <code>/servlets/hello.jss</code>, using the same default routing as static content. A GET request to that servlet could use <code>/servlets/hello.jss?name=Richard</code>. Then the name Richard can be accessed using <code>session.params.name</code>.</p>
 
 <p>Servlets have special features for keeping simple things very simple and safe and eliminating annoying distractions. But they also serve as entry points to complex backend development. Whatever you need to do. Consider the following simple servlet.</p>
 
