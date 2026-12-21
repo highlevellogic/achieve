@@ -35,3 +35,18 @@ Before designing or interpreting Achieve performance experiments, read
 benchmark methodology, November 2026 reference measurements, LAN test setup,
 and unresolved limitations so that earlier investigations are not repeated or
 overstated.
+
+Repository maintenance
+
+- Keep the main checkout synchronized with origin/master. Check branch and
+  worktree status before starting work, and preserve local changes when updating.
+- Use isolated temporary worktrees for substantial development, investigations
+  and release preparation. Keep their history and purpose identifiable.
+- After a task is merged, confirm that its worktree is clean, its commits are
+  incorporated into master, and any ignored or untracked evidence is preserved.
+  Remove completed worktrees using Git worktree commands when authorized.
+- Preserve unpublished work and unique engineering evidence, including diagnostic
+  logs and benchmark results. Store historical research and release artifacts
+  outside the active repository when practical, with recoverable archives.
+- Keep existing approval requirements for destructive actions, staging, commits,
+  pushes, and other external operations.
