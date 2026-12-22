@@ -77,6 +77,9 @@ npm start</code></pre>
   password in both servlets under
   <code>application/advanced/mysql/servlets/</code>. Run <code>npm start</code>
   and open or refresh the MySQL demonstration from the landing page.</p>
+  <p>Use mysql2 3.25.0 or later. Both servlets use server-side prepared
+  statements (<code>execute()</code>) to bind application-supplied values
+  separately from SQL text.</p>
   <p>The credentials and login logic are deliberately simple demonstration
   code; they are not production authentication guidance. Do not commit or share
   real credentials.</p>
