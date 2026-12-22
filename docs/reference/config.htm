@@ -347,7 +347,7 @@ achieve.setLogging(false); // no persistent logging</code></pre>
 <section>
 <h2 id="setMode"><code>setMode()</code> development (default) to production</h2>
 
-<p>Achieve’s automatic servlet error checking and reporting work in both development and production. Achieve typically does not crash on servlet error. Development mode can return detailed managed error diagnostics in HTTP responses. Production mode returns generic content for server-managed HTTP 500 responses. Select production mode before starting a listener for production deployments.</p>
+<p>Achieve’s automatic servlet error checking and reporting work in both development and production. Achieve catches servlet exceptions and rejected Promises, preventing them from interrupting normal server operation. Development mode can return detailed managed error diagnostics in HTTP responses. Production mode returns generic content for server-managed HTTP 500 responses. Select production mode before starting a listener for production deployments.</p>
 
 <p>Development mode is the default, helping to provide achieve’s “friendly in development” nature.</p>
 
