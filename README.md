@@ -190,7 +190,7 @@ CONNECT bypasses ordinary Servlet routing and cannot be registered through `regi
 
 <h3><a id="production" name="production"></a>Production</h3>
 
-<p>Production mode uses stable module caching until restart, eliminating development-only checks for source changes. Routine developer-oriented console diagnostics are also disabled. Persistent server and access logging remain independently configurable.</p>
+<p>For production deployments, call <code>achieve.setMode("production")</code> before starting a listener. Production mode uses stable module caching until restart, eliminating development-only checks for source changes. Routine developer-oriented console diagnostics are also disabled. Persistent server and access logging remain independently configurable.</p>
 
 <p>Both modes use the same application design. Mode, caching, compression, input limits, logging, MIME types, routing, methods, and CORS are configuration choices; see the <a href="https://highlevellogic.github.io/achieve/reference/config.htm">Configuration Reference</a>.</p>
 
