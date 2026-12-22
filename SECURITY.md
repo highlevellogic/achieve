@@ -6,14 +6,14 @@ Achieve treats security as ongoing engineering work. We assess changes to reques
 
 | npm package | Security maintenance |
 | --- | --- |
-| [achieve](https://www.npmjs.com/package/achieve) | Latest stable release, currently 3.1.7 |
-| [achieve-http-server](https://www.npmjs.com/package/achieve-http-server) | Latest stable release, currently 3.1.7 |
+| [achieve](https://www.npmjs.com/package/achieve) | Latest stable release, currently 3.1.9 |
+| [achieve-http-server](https://www.npmjs.com/package/achieve-http-server) | Latest stable release, currently 3.1.9 |
 
 Both packages distribute the same Achieve server implementation. Upgrade older releases to the latest stable release. Security fixes may be delivered in a new release.
 
 ## Node.js requirements
 
-Achieve 3.1.7 declares Node.js 24 or later as its minimum runtime compatibility. For production, use a supported Node.js LTS release with current security patches. Check Node.js security advisories and apply updates to the runtime used by the deployed service, including container images and managed hosting environments. See the [Node.js release schedule](https://nodejs.org/en/about/previous-releases) and [security advisories](https://nodejs.org/en/blog/vulnerability).
+Achieve 3.1.9 declares Node.js 24 or later as its minimum runtime compatibility. For production, use a supported Node.js LTS release with current security patches. Check Node.js security advisories and apply updates to the runtime used by the deployed service, including container images and managed hosting environments. See the [Node.js release schedule](https://nodejs.org/en/about/previous-releases) and [security advisories](https://nodejs.org/en/blog/vulnerability).
 
 ## Reporting a vulnerability
 
