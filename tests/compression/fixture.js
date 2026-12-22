@@ -3,6 +3,7 @@ const stream = require("node:stream");
 
 const realCreateWriteStream = fs.createWriteStream;
 const realRename = fs.rename;
+const realOpenSync = fs.openSync;
 const realUnlink = fs.unlink;
 const realPipeline = stream.pipeline;
 
@@ -10,6 +11,10 @@ let holdCompression = false;
 let heldWrites = [];
 let failWriteOnce = false;
 let failRenameOnce = false;
+let replaceArtifactOnce = false;
+let collideTempOnce = false;
+let replaceSourceOnce = false;
+let fifoSourceOnce = false;
 let starts = {gzip: 0, deflate: 0};
 
 function send(message) {
@@ -42,7 +47,7 @@ stream.pipeline = function (source, compressor, destination, callback) {
         ? "gzip"
         : "deflate";
     starts[encoding]++;
-    send({event: "pipeline-start", encoding: encoding});
+    send({event: "pipeline-start", encoding: encoding, sourceHasDescriptor: Number.isInteger(source.fd)});
     return realPipeline(
         source,
         new CompressionGate(),
@@ -51,13 +56,18 @@ stream.pipeline = function (source, compressor, destination, callback) {
         function (err) {
             callback(err);
             setImmediate(function () {
-                send({event: "pipeline-done", encoding: encoding, error: Boolean(err)});
+                send({event: "pipeline-done", encoding: encoding, path:destination.path, error: Boolean(err)});
             });
         }
     );
 };
 
 fs.createWriteStream = function (...args) {
+    if (collideTempOnce && String(args[0]).includes(".tmp-")) {
+        collideTempOnce = false;
+        fs.writeFileSync(args[0],"existing temporary file",{flag:"wx"});
+        send({event:"temp-collision",path:args[0]});
+    }
     let output = realCreateWriteStream.apply(fs,args);
     if (failWriteOnce && String(args[0]).includes(".tmp-")) {
         failWriteOnce = false;
@@ -68,6 +78,28 @@ fs.createWriteStream = function (...args) {
         });
     }
     return output;
+};
+
+fs.openSync = function (target,...args) {
+    if (replaceArtifactOnce && String(target).endsWith("resource.txt.gz")) {
+        replaceArtifactOnce = false;
+        fs.renameSync(target+".replacement",target);
+    }
+    if ((replaceSourceOnce || fifoSourceOnce) && String(target).endsWith("source-race.txt") && typeof args[0] === "number") {
+        // The first numeric open on the foreground identity path precedes the asynchronous job.
+        if (replaceSourceOnce === true || fifoSourceOnce === true) {
+            if (replaceSourceOnce) replaceSourceOnce="armed";
+            if (fifoSourceOnce) fifoSourceOnce="armed";
+        } else {
+            fs.renameSync(target,target+".original");
+            if (fifoSourceOnce) require("node:child_process").execFileSync("mkfifo",[target]);
+            else fs.writeFileSync(target,"replacement source");
+            replaceSourceOnce=false;
+            fifoSourceOnce=false;
+            send({event:"source-replaced"});
+        }
+    }
+    return realOpenSync.call(fs,target,...args);
 };
 
 fs.rename = function (oldPath,newPath,callback) {
@@ -135,6 +167,22 @@ process.on("message",function (message) {
             break;
         case "fail-rename":
             failRenameOnce = true;
+            send({event: "ack", command: message.command});
+            break;
+        case "replace-source":
+            replaceSourceOnce=true;
+            send({event:"ack",command:message.command});
+            break;
+        case "fifo-source":
+            fifoSourceOnce=true;
+            send({event:"ack",command:message.command});
+            break;
+        case "collide-temp":
+            collideTempOnce = true;
+            send({event:"ack",command:message.command});
+            break;
+        case "replace-artifact":
+            replaceArtifactOnce = true;
             send({event: "ack", command: message.command});
             break;
         case "state":
