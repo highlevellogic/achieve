@@ -2081,7 +2081,6 @@ function setFileInfo (req, res, basePath, requestUrl) {
    let thisBasePath=basePath;
    let audioVisual = false;
    let notAcceptable = false;
-   let identityAllowed = true;
    if (mode === "development") developmentLog("req.url: " + req.url);
    let queryStart = requestUrl.indexOf("?");
    let uncheckedPath = queryStart === -1
@@ -2130,14 +2129,15 @@ function setFileInfo (req, res, basePath, requestUrl) {
      if (compress && (contentType.indexOf("text") == 0 || contentType.indexOf("application") == 0)) {
        res.setHeader("Vary","Accept-Encoding");
        let enc = getEncoding(req);
-       identityAllowed = enc.identityQuality != 0;
         let schedule = true;
         for (let candidate of enc.candidates) {
           if (candidate.quality < enc.identityQuality) break;
-          let ccPath = checkCPath(fullPath,candidate.ext,checkedPath.stats,thisBasePath,schedule);
+          let artifact = openCompressedArtifact(fullPath,candidate.ext,checkedPath.stats,thisBasePath,schedule);
           schedule = false;
-          if (ccPath !== false) {
-            currentPath = path.relative(thisBasePath,ccPath);
+          if (artifact) {
+            currentPath = path.relative(thisBasePath,artifact.path);
+            fileDescriptor=artifact.descriptor;
+            representationStats=artifact.stats;
             res.setHeader("Content-Encoding",candidate.contentEncoding);
             etagCoding = candidate.contentEncoding == "gzip" ? "g" : "d";
             break;
@@ -2149,7 +2149,7 @@ function setFileInfo (req, res, basePath, requestUrl) {
     if (!notAcceptable && (serveFile || audioVisual)) {
       let representationPath=(resolution && resolution.physicalPath) || path.join(thisBasePath,currentPath);
       function openRepresentation() {
-        fileDescriptor=fs.openSync(representationPath,"r");
+        fileDescriptor=fs.openSync(representationPath,compress ? fs.constants.O_RDONLY | fs.constants.O_NONBLOCK : "r");
         representationStats=fs.fstatSync(fileDescriptor);
         if (!representationStats.isFile()) {
           let err=new Error("Selected representation is not a regular file.");
@@ -2168,31 +2168,6 @@ function setFileInfo (req, res, basePath, requestUrl) {
             serverError("Error closing " + safeSourceIdentity(representationPath) + ": " + rtErrorMsg(closeError),closeError);
           }
           fileDescriptor=undefined;
-        }
-      }
-      if (openError && etagCoding != "i") {
-        res.removeHeader("Content-Encoding");
-        currentPath=checkedPath.filePath;
-        representationPath=fullPath;
-        representationStats=undefined;
-        openError=undefined;
-        etagCoding="i";
-        if (!identityAllowed) {
-          notAcceptable=true;
-        } else {
-          try {
-            openRepresentation();
-          } catch (err) {
-            openError=err;
-            if (fileDescriptor !== undefined) {
-              try {
-                fs.closeSync(fileDescriptor);
-              } catch (closeError) {
-                serverError("Error closing " + safeSourceIdentity(representationPath) + ": " + rtErrorMsg(closeError),closeError);
-              }
-              fileDescriptor=undefined;
-            }
-          }
         }
       }
       if (!notAcceptable && !openError && serveFile && (bCaching || hasEntityTagPrecondition(req))) {
@@ -2224,8 +2199,30 @@ function compressionArtifactPath (basePath,sourcePath,ext) {
   }
   return path.join(cachePath,path.relative(basePath,sourcePath)) + ext;
 }
+// Reject a redirected cache parent before creating an artifact.
+function validCompressionParent (candidate) {
+  const root=path.resolve(basePath);
+  const relative=path.relative(root,candidate);
+  if (relative === ".." || relative.startsWith(".." + path.sep) || path.isAbsolute(relative)) return false;
+  for (let current=candidate;;current=path.dirname(current)) {
+    try {
+      const expected=path.join(physicalBasePath,path.relative(basePath,current));
+      return path.relative(expected,fs.realpathSync.native(current)) === "";
+    } catch (err) {
+      if (err.code !== "ENOENT" || current === root) return false;
+      // A dangling link is an existing entry and must not be traversed during creation.
+      try { fs.lstatSync(current); return false; }
+      catch (statError) { if (statError.code !== "ENOENT") return false; }
+    }
+  }
+}
+
 function scheduleCompressedArtifact (sourcePath,artifactPath,ext,sourceStats) {
   if (compressionJobs.has(artifactPath)) return;
+  const parent=path.dirname(artifactPath);
+  if (!validCompressionParent(parent)) return;
+  const physicalSource=containedPhysicalPath(sourcePath);
+  if (!physicalSource || protectedServletPath(physicalSource)) return;
   compressionJobs.add(artifactPath);
 
   let sourceMtimeMs=sourceStats.mtimeMs;
@@ -2241,25 +2238,40 @@ function scheduleCompressedArtifact (sourcePath,artifactPath,ext,sourceStats) {
   function clearJob () {
     compressionJobs.delete(artifactPath);
   }
+  let ownsTemp=false;
   function fail (message,err) {
     serverError(message,err);
-    removeCompressionTemp(tempPath,clearJob);
+    if (ownsTemp) removeCompressionTemp(tempPath,clearJob);
+    else clearJob();
   }
 
-  fs.mkdir(path.dirname(artifactPath),{recursive:true},function (err) {
+  fs.mkdir(parent,{recursive:true},function (err) {
     if (err) {
       serverError(artifactPath + "  Compression cache directory creation failed.",err);
       clearJob();
       return;
     }
+    let sourceDescriptor, sourceStream, outputStream;
     try {
+      sourceDescriptor=fs.openSync(physicalSource,fs.constants.O_RDONLY | fs.constants.O_NONBLOCK);
+      const opened=fs.fstatSync(sourceDescriptor);
+      if (!opened.isFile() || opened.dev !== sourceDev || opened.ino !== sourceIno ||
+          opened.size !== sourceSize || opened.mtimeMs !== sourceMtimeMs || opened.ctimeMs !== sourceCtimeMs) {
+        closeDescriptor(sourceDescriptor,physicalSource);
+        clearJob();
+        return;
+      }
       let compressor = ext == ".gz"
         ? zlib.createGzip()
         : zlib.createDeflate();
+      sourceStream=fs.createReadStream(physicalSource,{fd:sourceDescriptor,autoClose:true});
+      sourceDescriptor=undefined; // The stream now owns the descriptor.
+      outputStream=fs.createWriteStream(tempPath,{flags:"wx"});
+      outputStream.once("open",()=>{ ownsTemp=true; });
       streamPipeline(
-        fs.createReadStream(sourcePath),
+        sourceStream,
         compressor,
-        fs.createWriteStream(tempPath,{flags:"wx"}),
+        outputStream,
         function (err) {
           if (err) {
             fail(sourcePath + "  Compression failed.",err);
@@ -2291,27 +2303,41 @@ function scheduleCompressedArtifact (sourcePath,artifactPath,ext,sourceStats) {
         }
       );
     } catch (err) {
-      fail(sourcePath + "  Compression failed.",err);
+      if (sourceStream) sourceStream.destroy();
+      if (sourceDescriptor !== undefined) closeDescriptor(sourceDescriptor,physicalSource);
+      if (outputStream) {
+        outputStream.once("close",()=>fail(sourcePath + "  Compression failed.",err));
+        outputStream.destroy();
+      } else fail(sourcePath + "  Compression failed.",err);
     }
   });
 }
-function checkCPath (path,ext,sourceStats,basePath,schedule = true) {
-  let artifactPath=compressionArtifactPath(basePath,path,ext);
-  if (!artifactPath) return false;
+function openCompressedArtifact (sourcePath,ext,sourceStats,basePath,schedule = true) {
+  let artifactPath=compressionArtifactPath(basePath,sourcePath,ext);
+  if (!artifactPath) return;
+  let descriptor;
   try {
-    if (fs.existsSync(artifactPath)) {
-      let cstats = fs.statSync(artifactPath);
-      if (
-        sourceStats.mtimeMs <= cstats.mtimeMs &&
-        sourceStats.ctimeMs <= cstats.mtimeMs
-      ) return artifactPath;
+    // Avoid blocking on a non-regular entry on platforms with FIFO support.
+    descriptor=fs.openSync(artifactPath,fs.constants.O_RDONLY | fs.constants.O_NONBLOCK);
+    const stats=fs.fstatSync(descriptor);
+    if (!stats.isFile()) {
+      closeDescriptor(descriptor,artifactPath);
+      return;
+    }
+    if (sourceStats.mtimeMs <= stats.mtimeMs &&
+      sourceStats.ctimeMs <= stats.mtimeMs) {
+      return {path:artifactPath,descriptor,stats};
     }
   } catch (err) {
-    serverError(path + "  Compression failed.",err);
-    return false;
+    if (descriptor !== undefined) {
+      closeDescriptor(descriptor,artifactPath);
+      return;
+    }
+    // A genuine miss can be built. An existing entry that failed to open falls back.
+    if (err.code !== "ENOENT" || fs.existsSync(artifactPath)) return;
   }
-  if (schedule) scheduleCompressedArtifact(path,artifactPath,ext,sourceStats);
-  return false;
+  if (descriptor !== undefined) closeDescriptor(descriptor,artifactPath);
+  if (schedule) scheduleCompressedArtifact(sourcePath,artifactPath,ext,sourceStats);
 }
 function encodingQuality (value) {
   if (!/^(?:0(?:\.\d{0,3})?|1(?:\.0{0,3})?)$/.test(value)) return false;

@@ -40,8 +40,10 @@ function request(port,resource,encoding,headers={},method="GET") {
         },res => {
             let chunks=[];
             res.on("data",chunk => chunks.push(chunk));
+            res.on("error",reject);
             res.on("end",() => resolve({status:res.statusCode,headers:res.headers,body:Buffer.concat(chunks)}));
         });
+        req.setTimeout(5000,()=>req.destroy(new Error("Compression request timed out")));
         req.on("error",reject);
         req.end();
     });
@@ -102,8 +104,7 @@ function unlinkIfExists(target) {
     if (fs.existsSync(target)) fs.unlinkSync(target);
 }
 
-async function startFixture() {
-    const port=19032;
+async function startFixture(port=19032) {
     fixture=childProcess.fork(path.join(__dirname,"fixture.js"),[],{
         cwd:path.join(__dirname,"..",".."),
         env:Object.assign({},process.env,{
@@ -113,13 +114,14 @@ async function startFixture() {
         }),
         silent:true
     });
-    fixture.on("message",message => messages.push(message));
+    const queue=messages, output=consoleOutput, errors=consoleErrors;
+    fixture.on("message",message => queue.push(message));
     fixture.stdout.on("data",data => {
-        consoleOutput.push(String(data));
+        output.push(String(data));
         process.stdout.write(data);
     });
     fixture.stderr.on("data",data => {
-        consoleErrors.push(String(data));
+        errors.push(String(data));
         process.stderr.write(data);
     });
     await waitForMessage(message => message.event === "ready","fixture readiness");
@@ -129,7 +131,7 @@ async function startFixture() {
 async function stopFixture() {
     if (!fixture || fixture.exitCode !== null) return;
     await new Promise(resolve => {
-        let timer=setTimeout(function () { fixture.kill(); resolve(); },5000);
+        let timer=setTimeout(function () { fixture.kill(); },5000);
         fixture.once("exit",function () { clearTimeout(timer); resolve(); });
         fixture.send({command:"stop"});
     });
@@ -137,6 +139,57 @@ async function stopFixture() {
 
 async function waitForRename(artifactPath,error,description) {
     await waitForMessage(message => message.event === "rename" && message.path === artifactPath && message.error === error,description);
+}
+
+// Independent workers share the same application and cache. Hold each private
+// pipeline until all workers have opened their own temporary output.
+async function verifySharedPublication(port,artifactPath,expected) {
+    const first=fixture;
+    const firstMessages=messages;
+    const firstOutput=consoleOutput;
+    const firstErrors=consoleErrors;
+    let second, secondMessages, secondOutput, secondErrors;
+    function select(child,queue,output,errors) {
+        fixture=child; messages=queue; consoleOutput=output; consoleErrors=errors;
+    }
+    try {
+        await command("hold");
+        messages=[]; consoleOutput=[]; consoleErrors=[];
+        try { await startFixture(port+1); } finally {
+            if (fixture !== first) {
+                second=fixture; secondMessages=messages; secondOutput=consoleOutput; secondErrors=consoleErrors;
+            }
+        }
+        await command("hold");
+        const responses=await Promise.all([request(port,"/static/resource.txt","gzip"),request(port+1,"/static/resource.txt","gzip")]);
+        check("shared-cache cold responses are exact identity",responses.every(r=>r.status === 200 && !r.headers["content-encoding"] && r.body.equals(expected)));
+        for (const [child,queue,output,errors] of [[first,firstMessages,firstOutput,firstErrors],[second,secondMessages,secondOutput,secondErrors]]) {
+            select(child,queue,output,errors);
+            await waitForMessage(m=>m.event === "pipeline-start" && m.encoding === "gzip","shared-cache pipeline start");
+        }
+        const cache=path.dirname(artifactPath);
+        const deadline=Date.now()+5000;
+        while (tempFiles(cache).length !== 2 && Date.now()<deadline) await delay(10);
+        const temporary=tempFiles(cache);
+        check("workers own distinct temporary files",temporary.length === 2 && temporary.some(p=>p.includes(".tmp-"+first.pid+"-")) && temporary.some(p=>p.includes(".tmp-"+second.pid+"-")));
+        check("shared-cache stable path absent while both builds held",!fs.existsSync(artifactPath));
+        for (const [child,queue,output,errors] of [[first,firstMessages,firstOutput,firstErrors],[second,secondMessages,secondOutput,secondErrors]]) {
+            select(child,queue,output,errors);
+            await command("release");
+        }
+        for (const [child,queue,output,errors] of [[first,firstMessages,firstOutput,firstErrors],[second,secondMessages,secondOutput,secondErrors]]) {
+            select(child,queue,output,errors);
+            const published=await waitForMessage(m=>m.event === "rename" && m.path === artifactPath,"shared-cache publication");
+            check("worker published complete artifact "+child.pid,!published.error);
+        }
+        check("shared-cache final artifact exact",zlib.gunzipSync(fs.readFileSync(artifactPath)).equals(expected));
+        const hits=await Promise.all(Array.from({length:20},(_,i)=>request(port+i%2,"/static/resource.txt","gzip")));
+        check("both workers reuse complete shared artifact",hits.every(r=>r.status === 200 && r.headers["content-encoding"] === "gzip" && Number(r.headers["content-length"]) === r.body.length && zlib.gunzipSync(r.body).equals(expected)));
+        check("shared-cache publication leaves no temporary files",tempFiles(cache).length === 0);
+    } finally {
+        if (second) { select(second,secondMessages,secondOutput,secondErrors); await stopFixture(); }
+        select(first,firstMessages,firstOutput,firstErrors);
+    }
 }
 
 async function run() {
@@ -288,7 +341,8 @@ async function run() {
     const identityTag=result.headers.etag;
     check("missing artifact returns identity",result.status === 200 && result.headers["content-encoding"] === undefined && result.body.equals(original));
     check("missing artifact identity ETag",/-i"$/.test(identityTag),identityTag);
-    await waitForMessage(message => message.event === "pipeline-start" && message.encoding === "gzip","missing gzip start");
+    const pipeline= await waitForMessage(message => message.event === "pipeline-start" && message.encoding === "gzip","missing gzip start");
+    check("compression input uses an opened descriptor",pipeline.sourceHasDescriptor === true);
     check("nested cache directory created in background",fs.existsSync(cacheStaticPath));
     check("no stable partial artifact",!fs.existsSync(gzipPath));
     let ping=await request(port,"/static/ping.txt","identity");
@@ -300,6 +354,13 @@ async function run() {
     check("source remains free of sibling artifact",!fs.existsSync(sourcePath+".gz"));
     result=await request(port,"/static/resource.txt","gzip",{"If-None-Match":identityTag});
     check("later request selects gzip",result.status === 200 && result.headers["content-encoding"] === "gzip" && /-g"$/.test(result.headers.etag));
+
+    const replacementGzip=zlib.gzipSync(original,{level:1});
+    fs.writeFileSync(gzipPath+".replacement",replacementGzip);
+    await command("replace-artifact");
+    result=await request(port,"/static/resource.txt","gzip");
+    check("cache hit validates and serves the artifact opened after replacement",
+        result.status === 200 && result.headers["content-encoding"] === "gzip" && result.body.equals(replacementGzip));
 
     unlinkIfExists(gzipPath);
     await command("hold");
@@ -531,6 +592,71 @@ async function run() {
     check("retry after rename failure returns identity",result.status === 200 && result.headers["content-encoding"] === undefined);
     await waitForRename(gzipPath,false,"rename-failure retry publication");
     check("retry after rename failure publishes",zlib.gunzipSync(fs.readFileSync(gzipPath)).equals(changed));
+    // An exclusive-open collision must never delete another job's file.
+    unlinkIfExists(gzipPath);
+    await command("collide-temp");
+    result=await request(port,"/static/resource.txt","gzip");
+    const collision=await waitForMessage(message=>message.event === "temp-collision","temporary collision");
+    await waitForMessage(message=>message.event === "pipeline-done" && message.path === collision.path && message.error,"collision failure");
+    check("exclusive-open collision preserves existing file",fs.existsSync(collision.path) && fs.readFileSync(collision.path,"utf8") === "existing temporary file");
+    unlinkIfExists(collision.path);
+    result=await request(port,"/static/resource.txt","gzip");
+    await waitForRename(gzipPath,false,"collision retry publication");
+    check("collision retry publishes valid artifact",zlib.gunzipSync(fs.readFileSync(gzipPath)).equals(changed));
+
+    // Replace the source after identity selection but before the background open.
+    const raceSource=path.join(staticPath,"source-race.txt");
+    const raceArtifact=path.join(cacheStaticPath,"source-race.txt.gz");
+    for (const kind of (process.platform === "linux" ? ["replace-source","fifo-source"] : ["replace-source"])) {
+        fs.writeFileSync(raceSource,original);
+        const before=await state();
+        await command(kind);
+        result=await request(port,"/static/source-race.txt","gzip");
+        await waitForMessage(message=>message.event === "source-replaced","background source replacement");
+        check(kind+" preserves identity response",result.status === 200 && result.body.equals(original));
+        const health=await request(port,"/static/ping.txt","identity");
+        check(kind+" rejects changed source without blocking",health.status === 200 && JSON.stringify(await state()) === JSON.stringify(before) && !fs.existsSync(raceArtifact));
+        fs.unlinkSync(raceSource);
+        fs.unlinkSync(raceSource+".original");
+    }
+
+    // A nonregular cache entry must not be streamed or replaced by a build.
+    unlinkIfExists(gzipPath);
+    if (process.platform === "linux") {
+        childProcess.execFileSync("mkfifo",[gzipPath]);
+    } else fs.mkdirSync(gzipPath);
+    let nonregularBefore=await state();
+    result=await request(port,"/static/resource.txt","gzip");
+    check("nonregular artifact falls back to identity",result.status === 200 && result.headers["content-encoding"] === undefined && result.body.equals(changed));
+    check("nonregular artifact starts no generation",JSON.stringify(await state()) === JSON.stringify(nonregularBefore));
+    if (process.platform === "linux") fs.unlinkSync(gzipPath); else fs.rmdirSync(gzipPath);
+
+    // Cache parent links must not redirect creation into a different directory.
+    const outside=fs.mkdtempSync(path.join(os.tmpdir(),"achieve-cache-outside-"));
+    const aliasSource=path.join(applicationPath,"redirected");
+    const aliasCache=path.join(cachePath,"redirected");
+    fs.mkdirSync(aliasSource);
+    fs.writeFileSync(path.join(aliasSource,"item.txt"),original);
+    try {
+        fs.symlinkSync(outside,aliasCache,process.platform === "win32" ? "junction" : "dir");
+        let before=await state();
+        result=await request(port,"/redirected/item.txt","gzip");
+        check("redirected cache parent returns identity",result.status === 200 && result.body.equals(original) && !result.headers["content-encoding"]);
+        check("redirected cache parent starts no generation",JSON.stringify(await state()) === JSON.stringify(before) && fs.readdirSync(outside).length === 0);
+        fs.unlinkSync(aliasCache);
+        const missing=path.join(outside,"missing");
+        fs.symlinkSync(missing,aliasCache,process.platform === "win32" ? "junction" : "dir");
+        result=await request(port,"/redirected/item.txt","gzip");
+        check("dangling cache parent returns identity",result.status === 200 && result.body.equals(original) && !result.headers["content-encoding"]);
+        check("dangling cache parent starts no generation",JSON.stringify(await state()) === JSON.stringify(before) && !fs.existsSync(missing));
+    } finally {
+        try {fs.unlinkSync(aliasCache);} catch (err) {if (err.code !== "ENOENT") throw err;}
+        fs.rmdirSync(outside);
+    }
+
+    unlinkIfExists(gzipPath);
+    messages.length=0;
+    await verifySharedPublication(port,gzipPath,changed);
     check("no orphan compression temporary files",tempFiles(cachePath).length === 0,tempFiles(cachePath).join(","));
     check("source tree remains free of compressed siblings",!fs.existsSync(sourcePath+".gz") && !fs.existsSync(sourcePath+".zl"));
 }
