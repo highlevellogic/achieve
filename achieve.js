@@ -1674,7 +1674,7 @@ function reportError (res,account,statusCode,reason,sendBody = true) {
   res.statusCode=statusCode;
   res.setHeader('Content-Type','text/plain;charset=utf-8');
   if (sendBody) {
-    res.end(reason);
+    res.end(statusCode === 500 && mode === "production" ? "Internal Server Error" : reason);
   } else {
     res.end();
   }
@@ -2586,7 +2586,7 @@ function invokeServlet(request,response,fileInfo,myApp,params,sendBody = true) {
     }
     wmsg=rtErrorMsg(err);
     response.statusCode=500;
-    if (sendBody) response.write(wmsg);
+    if (sendBody) response.write(mode === "production" ? "Internal Server Error" : wmsg);
     response.end();
     serverError(wmsg,err);
   }
@@ -2800,7 +2800,12 @@ function isInternalRuntimeSource (sourcePath) {
 }
 
 function displayedRuntimeSource (sourcePath) {
-  return sourcePath.replace(/\?achieve-mtime=[^:]*(:\d+:\d+)$/,"$1");
+  const marker = "?achieve-mtime=";
+  const start = sourcePath.indexOf(marker);
+  if (start === -1) return sourcePath;
+  const location = sourcePath.indexOf(":",start + marker.length);
+  if (location === -1 || !/^:[0-9]+:[0-9]+$/.test(sourcePath.slice(location))) return sourcePath;
+  return sourcePath.slice(0,start) + sourcePath.slice(location);
 }
 
 function isApplicationRuntimeSource (sourcePath) {
@@ -3021,7 +3026,7 @@ function ServeFile (req,res,fileInfo,sendBody = true) {
        response.removeHeader('Last-Modified');
        response.setHeader('content-type', 'text/plain;charset=utf-8');
        response.statusCode = 500;
-       response.end("Error attempting to serve " + safeSourceIdentity(filePath));
+       response.end(mode === "production" ? "Internal Server Error" : "Error attempting to serve " + safeSourceIdentity(filePath));
      } else {
        response.destroy();
      }

@@ -1,7 +1,7 @@
 const path=require("node:path");
 const achieve=require("../../achieve");
 
-achieve.setMode("development");
+achieve.setMode(process.env.ACHIEVE_SERVLET_ERROR_MODE || "development");
 achieve.setLogging(false);
 achieve.setAppPath(path.join(__dirname,"application"));
 

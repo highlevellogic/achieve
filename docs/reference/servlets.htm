@@ -69,7 +69,7 @@ footer { padding:1.5% 5%; box-sizing:border-box; border-top:solid blue thick; }
 
 <p>achieve filters error information to provide a concise, useful diagnostic similar to what you are accustomed to seeing in a browser dev console. Runtime errors normally include the application filename, line and column. For syntax and module-loading errors, achieve reports the most useful source information available and identifies the module being loaded when an exact source location is unavailable.</p>
 
-<p>When achieve can safely respond, processed error information is returned to the client. Development mode also displays concise diagnostics in the console. Persistent server logging, when enabled, records server errors in server log files; it does not enable CLI diagnostics.</p>
+<p>When achieve can safely respond, development mode returns processed error information to the client and displays concise diagnostics in the console. Production mode returns generic <code>Internal Server Error</code> content for managed HTTP 500 failures. Persistent server logging, when enabled, records server errors in server log files; it does not enable CLI diagnostics.</p>
 
 <p>To select production mode:</p>
 

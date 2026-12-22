@@ -76,7 +76,7 @@ async function command(child,name,event) {
 
         response=await request("/invalid.jss");
         assert(response.status === 500 &&
-            response.body.includes("does not have a valid servlet() function"),
+            response.body === "Internal Server Error",
             "Invalid servlet export did not fail normally.");
         fs.writeFileSync(invalidServlet,
             "exports.servlet=function () { return 'recovered'; };\n");
