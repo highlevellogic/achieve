@@ -50,7 +50,7 @@ function request(target) {
 }
 
 function applicationLocation(body,sourcePath) {
-    return new RegExp("(?:^| )"+sourcePath.replace(/\./g,"\\.")+":\\d+:\\d+$").test(body);
+    return new RegExp("(?:^| )"+RegExp.escape(sourcePath)+":\\d+:\\d+$").test(body);
 }
 
 function assertSanitized(body) {
@@ -76,11 +76,12 @@ async function expectFailure(target,fileName,message,excludedSource) {
     return response.body;
 }
 
-(async function () {
+async function verifyMode(mode) {
     const child=fork(path.join(__dirname,"fixture.js"),[],{
         silent:true,
         env:Object.assign({},process.env,{
             ACHIEVE_SERVLET_ERROR_PORT:String(port),
+            ACHIEVE_SERVLET_ERROR_MODE:mode,
             NODE_PATH:path.join(__dirname,"third_party_modules")
         })
     });
@@ -90,6 +91,18 @@ async function expectFailure(target,fileName,message,excludedSource) {
     try {
         await waitForMessage(child,"ready");
 
+        if (mode === "production") {
+            for (const target of ["/servlets/core-cjs.jss.cjs","/servlets/core-esm.jss.mjs"]) {
+                const response=await request(target);
+                assert.strictEqual(response.status,500);
+                assert.strictEqual(response.body,"Internal Server Error");
+            }
+            const healthy=await request("/health.txt");
+            assert.strictEqual(healthy.status,200);
+            assert.strictEqual(healthy.body,"healthy\n");
+            console.log("PASS production Servlet error responses are generic");
+            return;
+        }
         const results={};
         results.esmCore=await expectFailure(
             "/servlets/core-esm.jss.mjs",
@@ -140,7 +153,9 @@ async function expectFailure(target,fileName,message,excludedSource) {
         }
         if (output) process.stdout.write(output);
     }
-})().catch(function (error) {
+}
+
+verifyMode("development").then(() => verifyMode("production")).catch(function (error) {
     console.error(error.stack || error);
     process.exitCode=1;
 });

@@ -115,7 +115,7 @@ async function production() {
 
         result=await request("/servlets/cache.jss.cjs?action=unsupported");
         assert.strictEqual(result.status,500);
-        assert(result.body.includes("load() supports extensionless legacy names"));
+        assert.strictEqual(result.body,"Internal Server Error");
     } finally {
         await stop(child);
     }

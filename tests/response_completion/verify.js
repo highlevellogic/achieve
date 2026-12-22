@@ -388,10 +388,13 @@ async function verify(protocol) {
         result=await request(protocol,"async-normal");
         assert.strictEqual(result.status,200);
         assert.strictEqual(result.body.toString(),"async normal");
+        result=await request(protocol,"application-error-response");
+        assert.strictEqual(result.status,500);
+        assert.strictEqual(result.body.toString(),"Application-selected error");
         for (const kind of ["sync-throw","async-reject","async-owned-reject"]) {
             result=await request(protocol,kind);
             assert.strictEqual(result.status,500,`${protocol} ${kind}: managed errors remain handled`);
-            assert.match(result.body.toString(),/completion failure/);
+            assert.strictEqual(result.body.toString(),"Internal Server Error");
         }
         for (const kind of ["head-sync-throw","head-async-reject"]) {
             result=await request(protocol,kind,"HEAD");
@@ -422,7 +425,7 @@ async function verify(protocol) {
         result=await request(protocol,"invalid","GET",protocol === "h2c" || protocol === "h2s");
         if (protocol === "http" || protocol === "https") {
             assert.strictEqual(result.status,500,`${protocol} end(content) exceptions reach managed error handling`);
-            assert.match(result.body.toString(),/must be of type string|Buffer|Uint8Array/i);
+            assert.strictEqual(result.body.toString(),"Internal Server Error");
         } else {
             // The HTTP/2 compatibility response has already committed :status 200
             // before end(invalid) throws, but stream termination can prevent the

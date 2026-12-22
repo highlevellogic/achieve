@@ -1,6 +1,9 @@
 exports.servlet=function (session) {
     switch (session.params.kind) {
         case "string": return "hello";
+        case "application-error-response":
+            session.response.statusCode=500;
+            return "Application-selected error";
         case "buffer": return Buffer.from([0,1,2,253,254,255]);
         case "uint8": return new Uint8Array([3,4,5,250,251,252]);
         case "promise": return Promise.resolve("promised");

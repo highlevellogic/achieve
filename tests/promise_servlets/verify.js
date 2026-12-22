@@ -103,7 +103,7 @@ async function expect(protocol,method,target,status,body) {
 function checkApplicationError(response,marker,filename) {
     assert.strictEqual(response.status,500);
     assert(response.body.includes(marker),response.body);
-    assert(new RegExp(filename.replace(/\./g,"\\.")+":\\d+:\\d+$").test(response.body),response.body);
+    assert(new RegExp(RegExp.escape(filename)+":\\d+:\\d+$").test(response.body),response.body);
     assert(!response.body.includes("?achieve-mtime="),response.body);
     assert(!response.body.includes("C:\\projects"),response.body);
 }
@@ -259,8 +259,7 @@ async function runProtocol(protocol) {
     }
 }
 
-async function verifyProductionLogging() {
-    const protocol="http";
+async function verifyProductionLogging(protocol) {
     const child=fork(path.join(__dirname,"fixture.js"),[],{
         silent:true,
         env:Object.assign({},process.env,{
@@ -277,6 +276,36 @@ async function verifyProductionLogging() {
         await expect(protocol,"GET","/servlets/promise.jss.cjs?kind=undefined",204,"");
         await expect(protocol,"GET","/servlets/promise.jss.cjs?kind=null",204,"");
         assert(!output.includes("INFO: Return from "),"production emitted empty-return development INFO");
+        const owned="/servlets/promise.jss.cjs?kind=";
+        await expect(protocol,"GET",owned+"owned-reject",500,"Internal Server Error");
+        await expect(protocol,"GET","/servlets/synchronous.jss.cjs?kind=owned-thenable",500,"Internal Server Error");
+        await expect(protocol,"HEAD",owned+"head-reject",500,"");
+        const incomplete=await request(protocol,"GET",owned+"owned-headers-reject");
+        assert.strictEqual(incomplete.status,200);
+        assert.strictEqual(incomplete.body,"prefix");
+        assert(incomplete.aborted);
+        const h2=protocol.startsWith("http2");
+        const connection=h2
+            ? http2.connect((protocol==="http2s"?"https":"http")+"://127.0.0.1:"+ports[protocol],{rejectUnauthorized:false})
+            : new (protocol==="https"?https.Agent:http.Agent)({keepAlive:true,maxSockets:1,rejectUnauthorized:false});
+        try {
+            const send=target=>h2?http2Request(protocol,"GET",target,connection):httpRequest(protocol,"GET",target,connection);
+            const ended=await send(owned+"owned-ended-reject");
+            assert.strictEqual(ended.status,200);
+            assert.strictEqual(ended.body,"already ended");
+            assert(!ended.aborted);
+            await new Promise(resolve=>setTimeout(resolve,150));
+            const health=await send("/health.txt");
+            assert.strictEqual(health.status,200);
+            assert.strictEqual(health.body,"healthy\n");
+            if (!h2) assert.strictEqual(health.socket,ended.socket);
+        } finally {
+            connection.destroy();
+        }
+        child.send("state");
+        const state=await waitForMessage(child,"state");
+        assert.deepStrictEqual(state.unhandled,[]);
+        console.log("PASS "+protocol+" production managed rejection lifecycle");
     } finally {
         if (child.exitCode === null) {
             const exited=new Promise(resolve => child.once("exit",resolve));
@@ -288,7 +317,7 @@ async function verifyProductionLogging() {
 
 (async function () {
     for (const protocol of protocols) await runProtocol(protocol);
-    await verifyProductionLogging();
+    for (const protocol of protocols) await verifyProductionLogging(protocol);
     console.log("PASS managed Promise servlet verification (HTTP, HTTPS, h2c, secure HTTP/2)");
 })().catch(function (error) {
     console.error(error.stack || error);

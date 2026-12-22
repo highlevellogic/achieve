@@ -124,7 +124,7 @@ async function expectLoaderFailure(port,kind,message,fileName) {
     const result=await request(port,"/servlets/loader-errors.jss.cjs?kind="+kind);
     assert.strictEqual(result.status,500,kind+" status");
     assert(result.body.includes(message),kind+" message: "+result.body);
-    if (fileName) assert(new RegExp(fileName.replace(/\./g,"\\.")+":\\d+:\\d+$").test(result.body),result.body);
+    if (fileName) assert(new RegExp(RegExp.escape(fileName)+":\\d+:\\d+$").test(result.body),result.body);
     assert(!result.body.includes("?achieve-mtime="),result.body);
     assert(!result.body.includes("C:\\projects"),result.body);
 }
@@ -150,7 +150,7 @@ async function expectDirectRuntimeFailure(port, extension, message) {
     const result=await request(port,"/servlets/runtime-error"+extension);
     assert.strictEqual(result.status,500,extension+" runtime status");
     assert(result.body.includes(message),result.body);
-    assert(new RegExp("servlets/runtime-error"+extension.replace(/\./g,"\\.")+":\\d+:\\d+$").test(result.body),result.body);
+    assert(new RegExp("servlets/runtime-error"+RegExp.escape(extension)+":\\d+:\\d+$").test(result.body),result.body);
     assert(!result.body.includes("while loading"),result.body);
 }
 
@@ -247,17 +247,18 @@ async function verifyProduction(applicationPath) {
         assert.strictEqual(await helperStats(child, "esm"), 0,
             "Production ESM session.load() performed helper change-detection stats.");
 
-        await expectLoaderFailure(port,"cjs-evaluation","CJS helper evaluation failure","servlets/error-evaluation.jss.cjs");
-        await expectLoaderFailure(port,"cjs-call","CJS helper call failure","servlets/error-call.jss");
-        await expectLoaderFailure(port,"esm-evaluation","ESM helper evaluation failure","servlets/error-evaluation.jss.mjs");
-        await expectESMLoadFailure(port,"/servlets/loader-errors.jss.cjs?kind=esm-syntax","Unexpected token ';'","servlets/error-syntax.jss.mjs",applicationPath);
-        await expectESMLoadFailure(port,"/servlets/loader-errors.jss.cjs?kind=esm-missing","missing.jss.mjs","servlets/missing.jss.mjs",applicationPath);
-        await expectLoaderFailure(port,"esm-call","ESM helper call failure","servlets/error-call.jss.mjs");
-        await expectLoaderFailure(port,"unsupported","load() supports extensionless legacy names, .js, .jss, .jss.cjs, and .jss.mjs module filenames.");
-        await expectESMLoadFailure(port,"/servlets/syntax-error.jss.mjs","Unexpected token ';'","servlets/syntax-error.jss.mjs",applicationPath);
-        await expectDirectRuntimeFailure(port,".jss.cjs","CJS direct runtime failure");
-        await expectDirectRuntimeFailure(port,".jss.mjs","ESM direct runtime failure");
-        await expectNoInternalFallback(port);
+        for (const target of [
+            ...["cjs-evaluation","cjs-call","esm-evaluation","esm-syntax","esm-missing","esm-call","unsupported"]
+                .map(kind => "/servlets/loader-errors.jss.cjs?kind="+kind),
+            "/servlets/syntax-error.jss.mjs",
+            "/servlets/runtime-error.jss.cjs",
+            "/servlets/runtime-error.jss.mjs",
+            "/servlets/internal-stack.jss.cjs"
+        ]) {
+            const error=await request(port,target);
+            assert.strictEqual(error.status,500,target);
+            assert.strictEqual(error.body,"Internal Server Error",target);
+        }
         result=await request(port,"/servlets/hello.jss?name=healthy");
         assert.strictEqual(result.status,200);
         assert.strictEqual(result.body,"COMMONJS shorthand healthy");
@@ -341,6 +342,11 @@ async function verifyDevelopment(applicationPath) {
         assert((await helperStats(child, "esm")) >= 2,
             "Development ESM session.load() did not check the helper's modification time.");
 
+        await expectLoaderFailure(port,"cjs-evaluation","CJS helper evaluation failure","servlets/error-evaluation.jss.cjs");
+        await expectLoaderFailure(port,"cjs-call","CJS helper call failure","servlets/error-call.jss");
+        await expectLoaderFailure(port,"esm-evaluation","ESM helper evaluation failure","servlets/error-evaluation.jss.mjs");
+        await expectLoaderFailure(port,"esm-call","ESM helper call failure","servlets/error-call.jss.mjs");
+        await expectLoaderFailure(port,"unsupported","load() supports extensionless legacy names, .js, .jss, .jss.cjs, and .jss.mjs module filenames.");
         await expectESMLoadFailure(port,"/servlets/loader-errors.jss.cjs?kind=esm-syntax","Unexpected token ';'","servlets/error-syntax.jss.mjs",applicationPath);
         result=await request(port,"/servlets/loader-errors.jss.cjs?kind=esm-missing");
         assert.strictEqual(result.status,500);

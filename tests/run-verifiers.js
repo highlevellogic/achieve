@@ -111,7 +111,7 @@ function gitMetadata() {
 }
 
 function markdownCell(value) {
-    return String(value).replace(/\|/g,"\\|").replace(/\r?\n/g," ");
+    return String(value).replace(/[\\|]/g,character => "\\"+character).replace(/\r\n?|\n/g," ");
 }
 
 function formatDuration(milliseconds) {
