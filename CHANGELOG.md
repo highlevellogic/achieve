@@ -1,5 +1,19 @@
 # Changelog
 
+## Achieve 3.1.9
+
+- Return generic content for server-managed HTTP 500 responses in production,
+  while retaining development diagnostics and configured server-side logging.
+- Simplify runtime error-path formatting and harden verification tooling.
+- Bind compression source reads and cached representations to opened file
+  descriptors, validate cache parents before generation, and track exclusive
+  temporary-file ownership. Add FIFO and concurrent cache-publication coverage.
+- Improve warm compression-cache throughput by approximately 21–36% in the
+  project’s comparative Windows loopback benchmarks on Node.js 24.24.0.
+  Cold-cache generation timings varied by workload.
+- Complete the reviewed CodeQL findings for this release, retaining documented
+  filesystem trust boundaries and application security responsibilities.
+
 ## Achieve 3.1.8
 
 - Improve cross-platform documentation and introductory examples, using portable
