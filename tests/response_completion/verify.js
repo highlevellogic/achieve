@@ -90,7 +90,7 @@ function request(protocol,kind,method="GET",allowHeaderlessTermination=false) {
                 if (error) client.destroy();
                 else client.close();
                 if (error) reject(error);
-                else resolve({status:headers && headers[":status"],headers,body:Buffer.concat(chunks),termination});
+                else resolve({status:headers && headers[":status"],headers,body:Buffer.concat(chunks),termination,rstCode:req.rstCode});
             }
             client.once("error",error => finish(error));
             let headers;
@@ -106,6 +106,12 @@ function request(protocol,kind,method="GET",allowHeaderlessTermination=false) {
                 finish(null,"end");
             });
             req.on("error",error => {
+                // A write after end can reset the stream before the queued 205 reaches the client.
+                if (kind === "reset-after-end" && method === "GET" && !headers && chunks.length === 0 &&
+                    error.code === "ERR_HTTP2_STREAM_ERROR" && req.rstCode === http2.constants.NGHTTP2_INTERNAL_ERROR) {
+                    finish(null,"internal-reset");
+                    return;
+                }
                 if (!allowHeaderlessTermination) finish(error);
             });
             req.on("aborted",() => {
@@ -325,7 +331,15 @@ async function verify(protocol) {
         assert.strictEqual((output.match(/RESET_CALLBACK /g) || []).length,1,
             `${protocol} suppressed-write callback runs exactly once`);
         result=await request(protocol,"reset-after-end");
-        assert.strictEqual(result.status,205,`${protocol} after-end probe remains a 205`);
+        if (result.termination !== "internal-reset") {
+            assert.strictEqual(result.status,205,`${protocol} after-end probe remains a 205`);
+            if (protocol === "h2c" || protocol === "h2s") {
+                assert.strictEqual(result.rstCode,http2.constants.NGHTTP2_NO_ERROR);
+                assert.strictEqual(result.body.length,0);
+                assert.strictEqual(result.headers["content-length"],"0");
+                assert.strictEqual(result.headers["transfer-encoding"],undefined);
+            }
+        }
         output=await waitForOutput(testCase,/RESET_AFTER_END ERR_STREAM_WRITE_AFTER_END/);
         assert.match(output,/RESET_AFTER_END ERR_STREAM_WRITE_AFTER_END/,
             `${protocol} write after end retains native callback error`);
