@@ -5,6 +5,7 @@ const http2=require("node:http2");
 const path=require("node:path");
 const {fork}=require("node:child_process");
 
+const ownedHeadersReject="/servlets/promise.jss.cjs?kind=owned-headers-reject";
 const protocols=["http","https","http2","http2s"];
 const ports={http:24830,https:24831,http2:24832,http2s:24833};
 
@@ -66,22 +67,25 @@ function http2Request(protocol,method,target,session) {
         client.on("error",reject);
         stream.on("response",headers => { status=headers[":status"]; responseHeaders=headers; });
         stream.on("data",chunk => chunks.push(chunk));
-        stream.on("end",function () {
+        function complete(error) {
             const body=Buffer.concat(chunks);
-            const incomplete=method !== "HEAD" && responseHeaders?.["content-length"] !== undefined &&
-                body.length !== Number(responseHeaders["content-length"]);
-            finish({status:status,headers:responseHeaders,body:body.toString("utf8"),aborted:stream.rstCode !== 0 || incomplete});
-        });
-        stream.on("aborted",function () {
-            finish({status:status,headers:undefined,body:Buffer.concat(chunks).toString("utf8"),aborted:true});
-        });
-        stream.on("error",function (error) {
-            if (status !== undefined && stream.rstCode !== 0) {
-                finish({status,body:Buffer.concat(chunks).toString("utf8"),aborted:true});
+            const length=responseHeaders?.["content-length"];
+            const incomplete=method !== "HEAD" && length !== undefined && body.length !== Number(length);
+            // A NO_ERROR reset before END_STREAM can surface as end or ERR_HTTP2_STREAM_ABORTED.
+            // Only the owned rejection deliberately sends a prefix of its declared 100 bytes.
+            const owned=method === "GET" && target === ownedHeadersReject;
+            const truncated=owned && status === 200 && length === "100" && body.length < Number(length) &&
+                stream.rstCode === http2.constants.NGHTTP2_NO_ERROR;
+            if (error && !(truncated && error.code === "ERR_HTTP2_STREAM_ABORTED")) {
+                if (!settled) { client.destroy(); reject(error); }
                 return;
             }
-            if (!settled) { client.destroy(); reject(error); }
-        });
+            const aborted=owned ? truncated : stream.rstCode !== 0 || incomplete;
+            finish({status,headers:responseHeaders,body:body.toString("utf8"),aborted});
+        }
+        stream.on("end",() => complete());
+        stream.on("aborted",() => complete(new Error("Unexpected HTTP/2 stream abort: "+target)));
+        stream.on("error",complete);
         stream.setTimeout(5000,()=> { client.destroy(); if (!settled) reject(new Error("HTTP/2 request timeout")); });
         stream.end();
     });
@@ -158,7 +162,7 @@ async function runProtocol(protocol) {
         checkApplicationError(response,"OWNED_FAILURE_owned-reject","servlets/promise.jss.cjs");
         response=await request(protocol,"GET","/servlets/synchronous.jss.cjs?kind=owned-thenable");
         checkApplicationError(response,"OWNED_THENABLE_FAILURE","servlets/synchronous.jss.cjs");
-        response=await request(protocol,"GET",owned+"owned-headers-reject");
+        response=await request(protocol,"GET",ownedHeadersReject);
         assert.strictEqual(response.status,200);
         assert.strictEqual(response.body,"prefix");
         assert(response.aborted,"owned rejection must terminate incomplete response");
@@ -280,7 +284,7 @@ async function verifyProductionLogging(protocol) {
         await expect(protocol,"GET",owned+"owned-reject",500,"Internal Server Error");
         await expect(protocol,"GET","/servlets/synchronous.jss.cjs?kind=owned-thenable",500,"Internal Server Error");
         await expect(protocol,"HEAD",owned+"head-reject",500,"");
-        const incomplete=await request(protocol,"GET",owned+"owned-headers-reject");
+        const incomplete=await request(protocol,"GET",ownedHeadersReject);
         assert.strictEqual(incomplete.status,200);
         assert.strictEqual(incomplete.body,"prefix");
         assert(incomplete.aborted);
