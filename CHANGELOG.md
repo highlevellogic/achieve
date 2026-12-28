@@ -1,5 +1,16 @@
 # Changelog
 
+## Achieve 3.1.10
+
+- Update the HTTP/2 verifiers to recognize either an empty 205 response or a
+  stream reset before headers when a test deliberately writes after ending
+  the response. The test still requires exactly one write-after-end error.
+- Recognize the stream abort reported by Node.js 27 Alpha when a servlet
+  rejects a promise after sending part of its response. The verifier still
+  checks the exact partial content and subsequent server operation.
+- The production server, dependencies and minimum Node.js version (24)
+  are unchanged.
+
 ## Achieve 3.1.9
 
 - Return generic content for server-managed HTTP 500 responses in production,
