@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From Localhost to the World Wide Web | High Level Logic</title>
+<meta name="description" content="A practical beginner's guide to running a web server, connecting it to the Internet, setting up DNS and using trusted HTTPS certificates, with Achieve on Node.js.">
+<meta name="author" content="Roger F. Gay">
+<link rel="canonical" href="https://hll.nu/achieve/contents.htm">
+<link rel="describedby" href="https://hll.nu/achieve/llms.txt">
+<style>
+:root{color-scheme:light;--ink:#24313b;--muted:#52636e;--accent:#155b73;--line:#d5e0e4;--wash:#f3f7f8;--paper:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6f7;color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:#155b73;text-underline-offset:.16em}
+a:focus-visible{outline:3px solid #bc6e0d;outline-offset:3px}
+header{background:#173942;color:white;border-bottom:5px solid #6aa9b6}
+.bar{max-width:920px;margin:auto;padding:17px 30px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-weight:750;letter-spacing:.025em}
+header a{color:white;font-size:.88rem}
+main{max-width:920px;margin:0 auto;background:var(--paper);padding:48px 56px 44px}
+h1,h2,h3{line-height:1.24;color:#173942;letter-spacing:-.025em}
+h1{font-size:clamp(2rem,4.7vw,3rem);margin:0 0 16px}
+h2{font-size:1.65rem;scroll-margin-top:18px;margin:0 0 18px}
+h3{font-size:1.18rem;margin:26px 0 9px}
+p{margin:0 0 15px}
+.lead{font-size:1.15rem;line-height:1.55;color:var(--muted)}
+.byline{font-size:.87rem;color:var(--muted);margin:18px 0 25px}
+nav{padding:22px 26px;background:var(--wash);border:1px solid var(--line);border-radius:8px;margin:26px 0 32px}
+nav h2{font-size:1.15rem;margin:0 0 10px}
+nav ol{margin:0;padding-left:1.65em}
+li{padding-left:.2em;margin:.32em 0}
+section{border-top:1px solid var(--line);padding-top:29px;margin-top:31px}
+code{font:0.91em/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;background:#edf3f5;padding:2px 4px;border-radius:3px}
+pre{background:#202f38;color:#eef6f7;padding:15px 19px;border-radius:6px;overflow:auto;line-height:1.5;font-size:.88rem;margin:15px 0 20px}
+pre code{background:none;padding:0;color:inherit;white-space:pre;overflow-wrap:normal}
+.note,.check{padding:14px 18px;margin:20px 0;background:#eff6f7;border-left:4px solid #498396}
+.caution{background:#fff8e9;border-color:#bc6e0d}
+.note p:last-child,.check p:last-child{margin-bottom:0}
+figure{margin:24px 0;background:var(--wash);border:1px solid var(--line);border-radius:8px;padding:19px}
+figcaption{font-size:.88rem;line-height:1.45;color:var(--muted);margin-top:13px}
+.flow{display:flex;align-items:center;justify-content:center;gap:8px;text-align:center}
+.node{flex:1;min-width:0;background:white;border:1px solid #9db8c1;border-radius:6px;padding:13px 10px;font-size:.85rem;line-height:1.4;overflow-wrap:anywhere}
+.node strong{display:block;color:#173942;font-size:.95rem;margin-bottom:4px}
+.node.server{border:2px solid #498396;background:#e6f4f3}
+.arrow{font-size:1.35rem;color:#416d7a;flex:none}
+.network{display:grid;grid-template-columns:1fr;gap:8px;max-width:510px;margin:auto;text-align:center}
+.network .arrow{line-height:1}
+.lan{border:1px dashed #7e9fa8;border-radius:8px;padding:11px}
+.lan-label{font-size:.8rem;color:var(--muted);margin-bottom:8px;text-align:left}
+.table-wrap{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin:14px 0}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--wash);color:#173942}
+footer{border-top:1px solid var(--line);padding-top:24px;margin-top:40px;color:var(--muted);font-size:.88rem}
+@media(max-width:600px){main{padding:30px 19px}.bar{padding:13px 19px}body{font-size:16px}nav,figure{padding:15px}.flow{flex-direction:column}.flow .node{width:100%}.flow .arrow{transform:rotate(90deg)}.flow .arrow.two-way{transform:rotate(90deg)}}
+@media print{body,main{background:white}main{max-width:none;padding:0}header{background:white;color:#173942;border:0}header a{color:#155b73}pre{background:#f1f3f4;color:#17252e;white-space:pre-wrap}pre code{white-space:pre-wrap}figure,.note,.check{break-inside:avoid}h2,h3{break-after:avoid}}
+</style>
+</head>
+<body>
+<header><div class="bar"><span class="brand">High Level Logic</span><a href="https://hll.nu/achieve/documentation.htm">Achieve documentation</a></div></header>
+<main id="top">
+<article>
+<h1>From Localhost to the World Wide Web</h1>
+<p class="lead">Setting up your first Internet-facing web server</p>
+<p class="byline">Roger F. Gay &middot; Originally published in 2019; revised December 2026</p>
+<p>This guide is for anyone who would like to set up and run a web server, including complete beginners. You will start by displaying a web page on your own computer, then make it available to other devices, and finally learn how to put it on the Internet with its own address and secure HTTPS connections.</p>
+<p>We will use <a href="https://hll.nu/achieve/">Achieve</a>, a ready-to-use HTTP and HTTPS server for Node.js. You do not need to write a web application or know server programming to do these exercises. Most of what you learn applies to other web servers as well.</p>
+<p>If you have never run a server before, do the exercises in order. Go as far as you need. A server that works on your own computer is already useful for developing websites.</p>
+<nav aria-label="Contents">
+<h2>Contents</h2>
+<ol>
+<li><a href="#I1">A brief introduction to HTTP</a></li>
+<li><a href="#C1">Install Achieve and run the first test</a></li>
+<li><a href="#C2">Connect from another device on your local network</a></li>
+<li><a href="#C3">Access your server from the Internet</a></li>
+<li><a href="#S1">Summary: request and response</a></li>
+<li><a href="#C4">Domain names</a></li>
+<li><a href="#C5">Create a subdomain for your server</a></li>
+<li><a href="#C6">An introduction to HTTPS</a></li>
+<li><a href="#C7">Obtain free, trusted security certificates</a></li>
+<li><a href="#C8">Put your HTTPS server online</a></li>
+<li><a href="#finish">After the exercises</a></li>
+</ol>
+</nav>
+<section id="I1">
+<h2>1. A brief introduction to HTTP</h2>
+<p>HTTP stands for Hypertext Transfer Protocol. It defines how web clients, such as browsers, and web servers exchange information. Because browsers and servers follow the same standards, a browser on your phone can communicate with a server anywhere in the world.</p>
+<p>When you enter a web address in your browser, or click a link, the browser sends a <strong>request</strong>. The server processes it and sends a <strong>response</strong>. A response might contain an HTML document, an image, or information produced by a program.</p>
+<figure>
+<div class="flow"><div class="node"><strong>Client</strong>Web browser</div><div class="arrow two-way" aria-hidden="true">⇄</div><div class="node server"><strong>Server</strong>Achieve</div></div>
+<figcaption>The browser initiates a request; the server sends a response back to the browser. The browser may make additional requests for stylesheets, scripts and images.</figcaption>
+</figure>
+</section>
+<section id="C1">
+<h2>2. Install Achieve and run the first test</h2>
+<p>You will need <a href="https://nodejs.org/">Node.js</a> (version 24 or newer for Achieve v3.1) and a text editor. Use a currently supported and updated Node.js release. If Achieve is already set up, you can use your existing installation, but use a separate test project containing only files you want to share.</p>
+<p>Open a terminal (PowerShell on Windows, for example). Create a project and install Achieve:</p>
+<pre><code>mkdir first-server
+cd first-server
+npm init -y
+npm install achieve@3
+mkdir public</code></pre>
+<p>Save the following as <code>index.html</code> in the <code>public</code> directory. Make sure your editor does not add a <code>.txt</code> extension.</p>
+<pre><code>&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;title&gt;My first server&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Hello from my own web server!&lt;/h1&gt;
+  &lt;p&gt;It works.&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<p>In the project directory (not inside <code>public</code>), save a file named <code>start.cjs</code>:</p>
+<pre><code>const achieve = require("achieve");
+achieve.setAppPath("./public/");
+achieve.listen(8989);</code></pre>
+<p>These instructions tell Achieve where to find your website files and which TCP port to listen on. We will use port 8989 throughout the HTTP exercises. From the project directory, run:</p>
+<pre><code>node start.cjs</code></pre>
+<p>Leave the terminal and server running. In your browser, on the same computer, type the full address:</p>
+<pre><code>http://localhost:8989/</code></pre>
+<p><strong>Localhost</strong> means the computer you are currently using. It normally resolves to a loopback address (<code>127.0.0.1</code> for IPv4 or <code>::1</code> for IPv6). Such addresses let programs on the same computer communicate with each other.</p>
+<div class="check"><strong>First test:</strong> If you see “Hello from my own web server!”, congratulations! Your server has received a request and returned a web page.</div>
+<p>If it fails, check the terminal for errors, the file names, and the directory from which you started Node.js. If port 8989 is already in use, choose another unused TCP port from 1024 through 49151, and use that number throughout the corresponding exercises. Keep the <code>http://</code> in the address so the browser knows which protocol to use.</p>
+<p>See <a href="https://hll.nu/achieve/start/startup.htm">Starting the server</a> for more Achieve options. To stop the server later, press Ctrl+C in its terminal.</p>
+</section>
+<section id="C2">
+<h2>3. Connect from another device on your local network</h2>
+<p>Complete the first test before starting this one. Your local area network (LAN) might be the computers and phones connected to your home router, by cable or Wi-Fi. Each device has its own network address.</p>
+<h3>Find your server computer's local address</h3>
+<p>On Windows, open a separate terminal and type <code>ipconfig</code>. Look for the IPv4 address of the active Wi-Fi or Ethernet adapter. Linux users can run <code>ip -4 addr</code>; on macOS, look in System Settings under Network, in the connection's TCP/IP details.</p>
+<p>For example, suppose your computer has the address <code>192.168.1.8</code>. The usual home IPv4 addresses are private addresses, usable within a private network rather than directly reachable over the Internet. On another device connected to the same LAN, enter:</p>
+<pre><code>http://192.168.1.8:8989/</code></pre>
+<p>Use your actual server address, not the example. Do not use <code>localhost</code> on the second device: it refers to that second device, not your server.</p>
+<h3>Allow the connection through the firewall</h3>
+<p>If the connection fails, the server may be listening only on a loopback address, or a firewall may be blocking incoming traffic. The Achieve example listens on all available interfaces by default. Using <code>localhost</code> in your browser does not restrict who can connect. Do not disable your firewall.</p>
+<p>On Windows 11, on a trusted private network, you can create a narrow inbound rule (administrator permission is needed):</p>
+<ol>
+<li>Open Start, type <code>wf.msc</code> and open Windows Firewall with Advanced Security.</li>
+<li>Choose <strong>Inbound Rules → New Rule → Custom</strong>.</li>
+<li>Select the Node.js program (<code>node.exe</code>; find its path with <code>where.exe node</code>), choose TCP, and set the local port to 8989.</li>
+<li>On the Scope page, restrict remote addresses to the local subnet. Choose Allow the connection, and choose the Private profile only.</li>
+<li>Name the rule Achieve LAN 8989 and finish. Check for existing rules that already allow broader access to Node.js. A narrow allow rule does not limit a broader one.</li>
+</ol>
+<p>See <a href="https://learn.microsoft.com/en-us/windows/security/operating-system-security/network-security/windows-firewall/configure">Microsoft’s firewall rule instructions</a> for further details. For other systems, use the equivalent firewall controls for the same TCP port, on your trusted LAN. Guest Wi-Fi and school networks may intentionally prohibit device-to-device connections; do not try to bypass those restrictions.</p>
+<div class="check"><strong>Second test:</strong> Refresh the page on the other device. You now have a working server on your local network.</div>
+<p>Your router will usually assign local addresses automatically using DHCP. A DHCP reservation in the router can help keep your server's local address unchanged.</p>
+</section>
+<section id="C3">
+<h2>4. Access your server from the Internet</h2>
+<p>Complete the LAN test first. You can now extend the experiment beyond your local network if you have permission to change the router and firewall settings, and if your Internet connection supports incoming connections.</p>
+<div class="note caution"><strong>Before opening the server to the Internet:</strong> Use a dedicated test server or project, with only harmless public files. Update the operating system, Node.js and Achieve. Add <code>achieve.setMode("production");</code> after <code>setAppPath()</code> and before <code>listen()</code> in <code>start.cjs</code>, then restart Node.js. This suppresses development-oriented request diagnostics; it does not make an application automatically secure. Never put passwords, keys, private files or personal data in the public directory. Do not expose a school or workplace network without permission.</div>
+<h3>Find your public IPv4 address</h3>
+<p>A typical home router connects a private IPv4 network to the Internet. It uses network address translation (NAT) so that several devices can share an Internet-facing address. Find the WAN (Internet) IPv4 address in your router's status page. You can compare it with the IPv4 address reported by an online “what is my IP” service.</p>
+<p>If the WAN address is private, in the shared range <code>100.64.0.0/10</code>, or differs from the public address reported online, there may be another router or your Internet provider's carrier-grade NAT (CGNAT) in between. Forwarding a port on your own router alone will not normally be enough in that case. Ask your provider whether a reachable public address is available. You may instead use a hosted server and continue with the DNS and HTTPS exercises there.</p>
+<h3>Forward a port through your router</h3>
+<p>Log in to your router and look for Port Forwarding, NAT or Virtual Server. Router interfaces vary, so use the documentation for your model if necessary. Add a forwarding rule for the following example, substituting your real local IP address:</p>
+<div class="table-wrap"><table><thead><tr><th>Setting</th><th>Example value</th></tr></thead><tbody>
+<tr><td>Name</td><td>Achieve HTTP test</td></tr>
+<tr><td>Protocol</td><td>TCP</td></tr>
+<tr><td>External port</td><td>8989</td></tr>
+<tr><td>Internal address</td><td>192.168.1.8</td></tr>
+<tr><td>Internal port</td><td>8989</td></tr>
+</tbody></table></div>
+<p>The router can now deliver incoming connections on that external port to your server computer. Update or create a separate firewall rule on the server computer allowing inbound traffic on the same internal TCP port from the intended external clients (any remote address if the test is intended for everyone). A LAN-only rule from the previous exercise will not be sufficient for most incoming Internet connections. Keep the rule restricted to the Node process, the chosen port and the server's trusted network profile.</p>
+<figure>
+<div class="network">
+<div class="node"><strong>Browser outside your home</strong>http://203.0.113.10:8989/</div>
+<div class="arrow" aria-hidden="true">↓</div>
+<div class="node"><strong>Router &middot; public IPv4 address</strong>203.0.113.10<br>TCP 8989 → 192.168.1.8:8989</div>
+<div class="arrow" aria-hidden="true">↓</div>
+<div class="lan"><div class="lan-label">HOME NETWORK</div><div class="flow"><div class="node"><strong>Local browser</strong>Connects directly on LAN</div><div class="arrow" aria-hidden="true">→</div><div class="node server"><strong>Achieve</strong>192.168.1.8:8989</div></div></div>
+</div>
+<figcaption>Example of IPv4 port forwarding. An external browser uses the router's public address; a local browser can use the server's private address. 203.0.113.10 is a documentation address, not a usable public server.</figcaption>
+</figure>
+<h3>Test from outside your home network</h3>
+<p>Substitute your actual public IPv4 address in <code>http://203.0.113.10:8989/</code>. Use a phone with Wi-Fi turned off (mobile data on) or ask someone on a different Internet connection to try it. Some routers cannot connect back to their own public address from inside the LAN, so an inside test may be misleading.</p>
+<div class="check"><strong>Third test:</strong> If the page appears on the external device, you have a working Internet-facing web server. At this stage the connection is not encrypted. Do not use it to transmit sensitive information.</div>
+<p>If the test fails, check the forwarding rule, the server firewall, the address and whether your provider blocks incoming connections. Do not try enabling a router's DMZ or forwarding every port. If you have publicly reachable IPv6 instead, a server can often be reached at its global IPv6 address without IPv4-style NAT forwarding, but the router and host firewalls still need narrowly scoped inbound permissions. For example, an IPv6 URL uses brackets: <code>http://[2001:db8::8]:8989/</code> (another documentation address). An IPv6-only server is not directly reachable by IPv4-only clients.</p>
+</section>
+<section id="S1">
+<h2>5. Summary: request and response</h2>
+<p>This is a good place to pause and think about what you have done. When the browser processes a web address, it needs to find the computer running the server, connect to the right port, and ask for a particular resource. Each part of the address has a purpose.</p>
+<div class="table-wrap"><table><thead><tr><th>Part of the example URL</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>http://</code></td><td>Use the HTTP protocol.</td></tr>
+<tr><td><code>203.0.113.10</code></td><td>The destination IP address.</td></tr>
+<tr><td><code>:8989</code></td><td>The destination port number.</td></tr>
+<tr><td><code>/project1/page1.htm</code></td><td>The path of the requested resource.</td></tr>
+</tbody></table></div>
+<p>Your Achieve startup file uses <code>setAppPath("./public/")</code> to define the application space. With default routing, a request for <code>/project1/page1.htm</code> corresponds to <code>public/project1/page1.htm</code> in your project. Create that directory and file, put an HTML heading in it and try:</p>
+<pre><code>http://localhost:8989/project1/page1.htm</code></pre>
+<p>You do not need to enter the full path in the browser when the HTML page refers to another resource. If you create <code>public/project1/css/main.css</code>, you can refer to it in <code>page1.htm</code> using a relative URL:</p>
+<pre><code>&lt;link rel="stylesheet" href="css/main.css"&gt;</code></pre>
+<p>The browser resolves the relative address and sends another request. A single web page may therefore involve many requests and responses.</p>
+<h3>Watch the exchange in your browser</h3>
+<ol>
+<li>Open the browser's developer tools (often F12 or Ctrl+Shift+I on Windows).</li>
+<li>Select the Network tab and reload your test page.</li>
+<li>Select the HTML request. Look for its Request URL, method (normally GET), status (normally 200 for a successful fresh response), response headers, and response content.</li>
+<li>Request a filename that does not exist. Look for the 404 Not Found response. If the browser reuses cached resources, you may see a 304 Not Modified response or an indication that content came from the cache.</li>
+</ol>
+<p>The server's response travels back over the connection the client opened. On an IPv4 NAT network, the router remembers enough about the connection to return the data to the correct device. The client does not need its own inbound port-forwarding rule to receive this response.</p>
+</section>
+<section id="C4">
+<h2>6. Domain names</h2>
+<p>People find names easier to remember than numbers. The Domain Name System (DNS) lets a browser look up information about a name, including the IP addresses associated with it. For example, <code>achieve.example.com</code> could resolve to the public address of your router, instead of requiring visitors to know the numerical address.</p>
+<figure>
+<div class="flow"><div class="node"><strong>Browser</strong>achieve.example.com</div><div class="arrow" aria-hidden="true">→</div><div class="node"><strong>DNS lookup</strong>A record:<br>203.0.113.10</div><div class="arrow" aria-hidden="true">→</div><div class="node server"><strong>Connection</strong>Router → server</div></div>
+<figcaption>The browser obtains an address through DNS, then makes a connection to that address. DNS itself does not forward the HTTP request.</figcaption>
+</figure>
+<p>You can register a domain through a registrar, often for an annual fee. You may also have a hosting package that includes a domain and a DNS management panel. Registration, DNS management and web hosting are separate services, even when supplied together.</p>
+<h3 id="ddns">Dynamic DNS</h3>
+<p>Your public address may change over time. Dynamic DNS (DDNS) services can keep a name associated with the current address. Some offer a free subdomain; your router or a small program can periodically update the DNS record. Check whether the provider supports HTTPS certificate validation for the name you receive. DDNS does not solve CGNAT or make a blocked port reachable.</p>
+</section>
+<section id="C5">
+<h2>7. Create a subdomain for your server</h2>
+<p>If you own a domain, you can give your server its own subdomain while the rest of the domain continues to point elsewhere. Log in to the service that manages your domain's DNS records and add an A record. For this example, assume you own <code>example.com</code> (in practice, substitute your own real domain and public IPv4 address).</p>
+<div class="table-wrap"><table><thead><tr><th>DNS setting</th><th>Example</th></tr></thead><tbody>
+<tr><td>Type</td><td>A</td></tr><tr><td>Name / host</td><td>achieve</td></tr><tr><td>Value / address</td><td>203.0.113.10</td></tr><tr><td>TTL</td><td>Provider default</td></tr>
+</tbody></table></div>
+<p>Many DNS panels add the domain suffix automatically. Check that the resulting name is <code>achieve.example.com</code>, not <code>achieve.example.com.example.com</code>. For an IPv6 address, the corresponding record is AAAA. Publish an AAAA record only if the server is actually reachable via IPv6. If using a DDNS hostname, it may already have the required address record; you can also use a CNAME to point a subdomain at a suitable DDNS hostname.</p>
+<p>Test your real name from a device outside the LAN, keeping the temporary HTTP port in the URL:</p>
+<pre><code>http://achieve.example.com:8989/</code></pre>
+<p>If you want to check DNS separately, run <code>nslookup achieve.example.com</code> with your own name. Changes may not be visible immediately because DNS answers are cached. If your public address changes later, update the A or AAAA record or use automated DDNS.</p>
+<div class="check"><strong>Fourth test:</strong> Your web page now has a human-readable Internet address.</div>
+</section>
+<section id="C6">
+<h2>8. An introduction to HTTPS</h2>
+<p>HTTPS is HTTP carried over an encrypted and authenticated connection using TLS. It protects the data from being read or altered in transit and helps the browser verify that it has connected to the intended server.</p>
+<p>For public websites, the server normally presents a certificate issued by a certificate authority (CA) trusted by browsers. The certificate identifies the name (or other supported identity) for which it was issued and contains a public key. The server proves that it possesses the corresponding private key. The browser checks the certificate's identity, validity and trust chain before continuing.</p>
+<p>For local development, you can use a locally trusted development certificate or a self-signed certificate. A self-signed certificate will not automatically be trusted by other devices. Do not teach users to ignore certificate warnings. A certificate for your public domain normally does not match <code>localhost</code>.</p>
+<p>HTTPS protects the connection, not the entire application. It does not prevent defective application code, unauthorized access or disclosure of files you have deliberately made public.</p>
+</section>
+<section id="C7">
+<h2>9. Obtain free, trusted security certificates</h2>
+<p><a href="https://letsencrypt.org/">Let's Encrypt</a> is a certificate authority that issues trusted certificates at no charge. Instead of downloading certificates manually from a website, you normally use an ACME client: a program that obtains and renews them for you. This is separate from the web server itself.</p>
+<p>To issue a certificate for your subdomain, the authority must verify that you control that name. Two common methods are:</p>
+<ul>
+<li><strong>HTTP-01:</strong> The client places a temporary verification file where the authority can retrieve it over public HTTP on port 80. The domain must resolve to the server serving that file.</li>
+<li><strong>DNS-01:</strong> The client supplies a special value for a DNS TXT record under <code>_acme-challenge</code>. This can be used even if an incoming HTTP connection is not possible. It is also needed for wildcard certificates. Use a DNS provider integration that can automate renewal; keep its API credentials narrowly scoped and private.</li>
+</ul>
+<p>Start with a certificate for your single server name, rather than a wildcard. For the HTTP method, the fact that port 8989 works is not quite enough. Public port 80 has to reach an HTTP server that can return the challenge file. If you publish an AAAA record, check that the same file is available over IPv6 on port 80. The IPv4 forwarding rule below does not apply to IPv6.</p>
+<h3>A practical HTTP-01 example</h3>
+<p>If your provider permits incoming port 80, add a router rule mapping external TCP port 80 to your server's internal port 8989. Confirm that <code>http://achieve.example.com/</code> (with your real name and no port number) works from outside the LAN. The internal firewall still permits the server's actual listening port, 8989, not the router's external port 80.</p>
+<p>Choose an ACME client using the <a href="https://letsencrypt.org/getting-started/">Let's Encrypt getting started guide</a>. On Linux, <a href="https://certbot.eff.org/">Certbot</a> is a common option. Install it following the instructions for your system, then use its webroot mode, for example:</p>
+<pre><code>sudo certbot certonly --webroot \
+  -w /absolute/path/to/first-server/public \
+  -d achieve.example.com</code></pre>
+<p>Substitute the real absolute path and domain. The client must be able to write challenge files under <code>public/.well-known/acme-challenge/</code>, and Achieve must be able to serve them over HTTP. Before requesting the certificate, place a harmless file called <code>test</code> there and confirm that <code>http://achieve.example.com/.well-known/acme-challenge/test</code> returns its contents from outside your LAN; then remove the test file. If this path does not work, investigate before attempting issuance. On Windows, select a Windows-compatible ACME client that supports HTTP webroot/filesystem validation and PEM output, or use DNS validation. The client documentation will guide you through its options.</p>
+<p>For DNS-01 instead, follow your client's instructions to create the requested TXT record (or configure its DNS provider integration). Do not include an extra copy of your domain suffix. DNS validation can obtain the certificate but does not, by itself, make your server reachable online.</p>
+<p>When issuance succeeds, you need the private key and the certificate with its intermediate chain, commonly in PEM files named <code>privkey.pem</code> and <code>fullchain.pem</code>. Certbot normally keeps them in a protected certificate directory. Arrange for the account running Achieve to have read access to the needed files, or deploy protected copies outside the public directory. Do not make private keys world-readable, and do not run the web server as administrator or root merely to read its key.</p>
+<p>Certificates expire. Check that your ACME client renews them automatically and that the renewed files are actually loaded by the server (for example, deploy the new files and restart the service after successful renewal). Test the renewal procedure before relying on it. See <a href="https://letsencrypt.org/docs/challenge-types/">certificate validation methods</a> and the <a href="https://eff-certbot.readthedocs.io/en/stable/using.html">Certbot user guide</a> for platform and renewal details.</p>
+</section>
+<section id="C8">
+<h2>10. Put your HTTPS server online</h2>
+<p>For this example, arrange your PEM files in a protected <code>certs</code> directory next to, not inside, <code>public</code>. From the project directory, use the following updated <code>start.cjs</code>. Replace the certificate file paths if necessary.</p>
+<pre><code>const fs = require("node:fs");
+const achieve = require("achieve");
+
+achieve.setAppPath("./public/");
+achieve.setMode("production");
+
+achieve.listen(8989); // HTTP (for verification if needed)
+achieve.slisten({
+  key: fs.readFileSync("./certs/privkey.pem"),
+  cert: fs.readFileSync("./certs/fullchain.pem"),
+  httpsPort: 8443
+});</code></pre>
+<p>Stop the old server and start this one from the project directory with <code>node start.cjs</code>. Achieve can run HTTP and HTTPS listeners on different ports using the same application space. The HTTP listener is not automatically redirected to HTTPS.</p>
+<p>Add a suitable inbound TCP firewall rule for port 8443, restricted to the server process and intended clients. In the router, map external TCP port 443 to internal TCP port 8443 on your server computer. If you publish an AAAA record, also make sure IPv6 clients can reach HTTPS on port 443. Then test the domain from outside the LAN:</p>
+<pre><code>https://achieve.example.com/</code></pre>
+<p>Substitute your name. There is no need to specify a port when using HTTPS on its standard public port, 443. If you deliberately choose a different public HTTPS port, you must include it in the URL.</p>
+<div class="table-wrap"><table><thead><tr><th>Public port</th><th>Internal port</th><th>Purpose</th></tr></thead><tbody>
+<tr><td>80 (HTTP)</td><td>8989</td><td>HTTP verification, if using HTTP-01</td></tr>
+<tr><td>443 (HTTPS)</td><td>8443</td><td>Secure website</td></tr>
+</tbody></table></div>
+<p>Remove the temporary public 8989 forwarding rule. If you use DNS-01 and do not need HTTP at all, you can also remove the HTTP listener and its forwarding rule. If retaining HTTP for renewal, serve no sensitive content over it; for an ongoing site arrange an HTTP-to-HTTPS redirect that leaves certificate validation working, if needed.</p>
+<p><strong>Do you need different DNS settings for HTTPS?</strong> No. The same A or AAAA record identifies your server for both HTTP and HTTPS. The URL scheme determines the protocol, and the default port is 80 for HTTP or 443 for HTTPS. DNS address records do not specify a URL scheme or port. A hosting provider's URL forwarding service is a separate HTTP-level service, not a requirement for HTTPS.</p>
+<div class="check"><strong>Fifth test:</strong> The page appears at your HTTPS address without a certificate warning. Use your browser's site information or security panel to check the connection and certificate. You now have a server with a name, reachable over the Internet through an encrypted and authenticated connection.</div>
+<p>If something fails, check the server's terminal, port forwarding and firewall configuration, DNS records (including IPv6), certificate name, chain and expiration. Never bypass a certificate warning on a public site. See <a href="https://hll.nu/achieve/start/startup.htm">Achieve HTTPS startup instructions</a>.</p>
+</section>
+<section id="finish">
+<h2>11. After the exercises</h2>
+<p>If your purpose was to learn how it all works, you have reached the goal. You can stop here, remove the public port-forwarding and firewall rules, and continue learning safely on localhost or your LAN.</p>
+<p>Leaving a website online is a further responsibility. Keep your operating system, Node.js, Achieve and your application updated. Run the server as an unprivileged user in production mode. Restrict its file access and open only necessary ports. Set up appropriate logging, backups, certificate renewal and a reliable way to restart the service. Check your logs and updates regularly. If practical, use a dedicated machine or hosted server rather than exposing your everyday computer. A public application also needs appropriate authentication and other application-specific security controls.</p>
+<p>If you are ready to build more than a static site, continue with <a href="https://hll.nu/achieve/documentation.htm">Achieve's tutorials and reference documentation</a>. You can use the same server to host HTML, CSS and JavaScript files, then add dynamic responses with JavaScript Servlets.</p>
+</section>
+</article>
+<footer>
+<p>Copyright &copy; 2019–2026 Roger F. Gay. <a href="https://hll.nu/">High Level Logic</a>.</p>
+<p><a href="#top">Back to top</a> &middot; <a href="https://hll.nu/achieve/">About Achieve</a></p>
+</footer>
+</main>
+</body>
+</html>
