@@ -1,6 +1,8 @@
 const achieve=require("../../achieve");
 
 achieve.setLogging(false);
+achieve.setCompress(process.env.ACHIEVE_CONTAINMENT_LEGACY === "true");
+achieve.setZstd(process.env.ACHIEVE_CONTAINMENT_ZSTD === "true");
 achieve.setMode("development");
 achieve.setAppPath(process.env.ACHIEVE_CONTAINMENT_APP);
 achieve.setRouteMap({

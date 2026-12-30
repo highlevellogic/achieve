@@ -12,5 +12,5 @@ server.on("listening",function () {
 });
 
 process.on("message",function (message) {
-    if (message.command === "stop") server.close(function () { process.exit(); });
+    if (message.command === "stop") server.close(function () { process.disconnect(); });
 });

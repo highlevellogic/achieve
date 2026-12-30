@@ -15,7 +15,7 @@ Achieve has evolved substantially. Version 3 provides more advanced features and
 
 <h2><a id="introduction" name="introduction"></a>Introduction</h2>
 
-<p>Achieve version 3.1 <a href="https://nodejs.org/en/download">requires Node.js 24 or newer</a>.</p>
+<p>Achieve version 3.2 <a href="https://nodejs.org/en/download">requires Node.js 24 or newer</a>.</p>
 
 <p>Install Achieve, <code>npm i achieve</code>, and it’s ready to serve.</p>
 
@@ -134,7 +134,7 @@ exports.servlet = function (session) {
 
 <h2><a id="automatic-http-compression" name="automatic-http-compression"></a>Automatic HTTP compression</h2>
 
-<p>Enable compression and Achieve negotiates gzip or deflate for eligible resources, selects an acceptable representation, and manages its cached compressed artifacts. Applications do not need to perform content-encoding negotiation or compression themselves.</p>
+<p>With <code>achieve.setCompress(true)</code>, Achieve negotiates gzip or deflate for eligible ordinary static resources, selects an acceptable representation, and manages its cached compressed artifacts. Achieve 3.2 also supports experimental native Zstandard (<code>zstd</code>) through the independent, explicitly enabled <code>achieve.setZstd(true)</code> option. Zstandard is disabled by default. See the <a href="https://highlevellogic.github.io/achieve/reference/config.htm#setZstd">configuration reference</a> for details.</p>
 
 <h2><a id="media-streaming-and-byte-ranges" name="media-streaming-and-byte-ranges"></a>Media streaming and byte ranges</h2>
 

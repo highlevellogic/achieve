@@ -104,7 +104,8 @@ achieve.listen(8989);</code></pre>
 <tr><td><a href="#setAppPath"><code>setAppPath()</code></a></td><td>Set the public application root.</td><td><code>none</code></td></tr>
 <tr><td><a href="#setBufferedInputLimit"><code>setBufferedInputLimit()</code></a></td><td>Set maximum buffered POST input.</td><td>1 MiB (1024 × 1024)</td></tr>
 <tr><td><a href="#setCaching"><code>setCaching()</code></a></td><td>Enable browser caching and HTTP validators.</td><td><code>false</code></td></tr>
-<tr><td><a href="#setCompress"><code>setCompress()</code></a></td><td>Compress eligible static resources.</td><td><code>false</code></td></tr>
+<tr><td><a href="#setCompress"><code>setCompress()</code></a></td><td>Compress eligible static resources using gzip and deflate.</td><td><code>false</code></td></tr>
+<tr><td><a href="#setZstd"><code>setZstd()</code></a></td><td>Experimental Zstandard static compression.</td><td><code>false</code></td></tr>
 <tr><td><a href="#setLogging"><code>setLogging()</code></a></td><td>Select logging options.</td><td>no persistent logging</td></tr>
 <tr><td><a href="#setLogPath"><code>setLogPath()</code></a></td><td>Set the log directory.</td><td>[achieve install/startup directory]/logs/</td></tr>
 <tr><td><a href="#setMode"><code>setMode()</code></a></td><td>Set Achieve mode: "development" or "production".</td><td><code>"development"</code></td></tr>
@@ -302,6 +303,12 @@ achieve.listen(8989);</code></pre>
 <p>See the <a href="static.htm#compression">Static Resources Reference</a> for representation selection, cache protection, and fallback behavior.</p>
 </section>
 
+<section>
+<h2 id="setZstd"><code>setZstd()</code> - experimental Zstandard static compression</h2>
+<p>Achieve 3.2.0 provides experimental Zstandard support. The native <code>node:zlib</code> Zstandard API has experimental stability. Zstandard is disabled by default and must be explicitly enabled in the startup file:</p>
+<pre><code>achieve.setZstd(true);</code></pre>
+<p>This enables <code>zstd</code> independently of <code>setCompress()</code>, which controls gzip and deflate. <code>setCompress(false)</code> does not disable Zstandard. <code>setZstd(false)</code> disables Zstandard without disabling gzip or deflate. When the native compressor or window parameter is unavailable, enabling is rejected through Achieve's configuration error reporting. The same static eligibility, background artifact generation, and fallback rules apply. Among equally acceptable compressed representations, Zstandard is preferred, followed by gzip and deflate. See <a href="../specifications/features/static_compression.html#experimental-zstd">Static Compression</a>.</p>
+</section>
 <section>
 <h2 id="setLogging"><code>setLogging()</code> - in startup file before call to listener</h2>
 

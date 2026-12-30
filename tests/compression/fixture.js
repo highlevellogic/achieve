@@ -15,7 +15,7 @@ let replaceArtifactOnce = false;
 let collideTempOnce = false;
 let replaceSourceOnce = false;
 let fifoSourceOnce = false;
-let starts = {gzip: 0, deflate: 0};
+let starts = {gzip: 0, deflate: 0, zstd: 0};
 
 function send(message) {
     if (process.send) process.send(message);
@@ -45,7 +45,7 @@ function releaseCompression() {
 stream.pipeline = function (source, compressor, destination, callback) {
     let encoding = String(destination.path).includes(".gz.tmp-")
         ? "gzip"
-        : "deflate";
+        : String(destination.path).includes(".zst.tmp-") ? "zstd" : "deflate";
     starts[encoding]++;
     send({event: "pipeline-start", encoding: encoding, sourceHasDescriptor: Number.isInteger(source.fd)});
     return realPipeline(
@@ -118,7 +118,7 @@ fs.rename = function (oldPath,newPath,callback) {
     realRename.call(fs,oldPath,newPath,function (err) {
         callback(err);
         setImmediate(function () {
-            send({event: "rename", path: newPath, error: Boolean(err)});
+            send({event: "rename", path: newPath, error: Boolean(err), code: err?.code, syscall: err?.syscall, destination: err?.dest, message: err?.message});
         });
     });
 };
@@ -144,15 +144,42 @@ achieve.setAppPath(process.env.ACHIEVE_COMPRESSION_APP);
 achieve.setRouteMap({"/mapped-cache-file":"/.compression-cache/static/resource.txt.gz"});
 achieve.setPathMap({"/mapped-cache/":"/.compression-cache/"});
 achieve.setCaching(true);
-achieve.setCompress(true);
+if (process.env.ACHIEVE_COMPRESSION_LEGACY !== "false") achieve.setCompress(true);
+if (process.env.ACHIEVE_COMPRESSION_ZSTD === "true") achieve.setZstd(true);
 
-const server = achieve.listen(port);
+const protocol = process.env.ACHIEVE_COMPRESSION_PROTOCOL || "http";
+const credentials = {
+    key:fs.readFileSync(require("node:path").join(__dirname,"../logging/test-key.pem")),
+    cert:fs.readFileSync(require("node:path").join(__dirname,"../logging/test-cert.pem"))
+};
+const server = protocol === "http" ? achieve.listen(port)
+    : protocol === "https" ? achieve.slisten({...credentials,httpsPort:port})
+    : protocol === "h2c" ? achieve.listen2(port)
+    : achieve.listen2({...credentials,http2Port:port});
 server.on("listening",function () {
     send({event: "ready", port: port});
 });
 
 process.on("message",function (message) {
     switch (message.command) {
+        case "zstd-off":
+            achieve.setZstd(false);
+            send({event:"ack",command:message.command});
+            break;
+        case "zstd-unavailable":
+            { const zlib=require("node:zlib"); const create=Object.getOwnPropertyDescriptor(zlib,"createZstdCompress");
+              Object.defineProperty(zlib,"createZstdCompress",{value:undefined});
+              try { achieve.setZstd(true); } finally { Object.defineProperty(zlib,"createZstdCompress",create); } }
+            send({event:"ack",command:message.command});
+            break;
+        case "zstd-invalid":
+            achieve.setZstd("true");
+            send({event:"ack",command:message.command});
+            break;
+        case "zstd-on":
+            achieve.setZstd(true);
+            send({event:"ack",command:message.command});
+            break;
         case "hold":
             holdCompression = true;
             send({event: "ack", command: message.command});

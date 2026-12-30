@@ -91,6 +91,7 @@ footer { padding:1.5% 5%; box-sizing:border-box; border-top:solid blue thick; }
 
 <p>Change time and file identity materially reduce collisions caused by same-size edits, restored modification times, and file replacement, but do not provide a mathematical content-identity guarantee. The metadata strategy uses information already obtained for the selected open representation and avoids an additional full-file read and hash on each validation request.</p>
 
+<p><strong>Achieve 3.2.0 extension:</strong> the optional experimental Zstandard representation uses the distinct <code>-z</code> ETag marker. See <a href="content_negotiation.html">Content Negotiation</a> for the separate qualification.</p>
 </main>
 <footer>
 <a class="packageLink" href="https://www.npmjs.com/package/achieve">Achieve on npm</a><br>

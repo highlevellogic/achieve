@@ -63,6 +63,7 @@ Use these pages for the documented APIs and supported behavior:
 - [Servlet Session API](reference/session.htm)
 - [HTTP methods](reference/methods.htm)
 - [Static resources, caching, ranges, and compression](reference/static.htm)
+  (Achieve 3.2.0: experimental Zstandard is independently enabled by `setZstd(true)` and disabled by default; `setCompress(true)` enables gzip and deflate.)
 - [Technical specifications and HTTP conformance assessment](specifications/index.htm)
 
 The specifications include focused descriptions of Achieve's behavior and a

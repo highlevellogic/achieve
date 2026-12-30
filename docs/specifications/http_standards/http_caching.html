@@ -38,6 +38,7 @@
 <p>Conditional, static-date, compression, and byte-range suites verify validator advertisement, representation-specific entity tags, 304 and 412 behavior, <code>Vary</code>, changed-source handling, and partial-response metadata across HTTP, HTTPS, h2c, and secure HTTP/2. These tests establish Achieve's origin behavior, not universal behavior of external caches.</p>
 <h2>Limits and responsibility</h2>
 <p>RFC 9111's requirements for storing, reusing, calculating freshness, validating, and invalidating responses apply to external caches and are not Achieve origin-server functions. Applications can add their own cache directives through the Node response object; correctness of application-authored policy is outside Achieve's automatic caching facility.</p>
+<p><strong>Achieve 3.2.0 extension:</strong> optional Zstandard artifacts have their own strong validators and participate in conditional and cache-related representation selection. See <a href="content_negotiation.html">Content Negotiation</a> for the separate qualification.</p>
 </main>
 <footer><a class="packageLink" href="https://www.npmjs.com/package/achieve">Achieve on npm</a><br><a class="packageLink" href="https://github.com/highlevellogic/achieve">Achieve on GitHub</a><br><a class="packageLink" href="https://github.com/highlevellogic/achieve/discussions">Achieve Discussions</a><br><a class="packageLink" href="https://github.com/highlevellogic/achieve/issues">Report bugs on GitHub Issues</a></footer>
 </body></html>
