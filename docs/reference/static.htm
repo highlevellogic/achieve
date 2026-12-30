@@ -107,11 +107,11 @@ Range: bytes=-100</code></pre>
 <section>
 <h2 id="compression">Compression</h2>
 
-<p><a href="config.htm#setCompress"><code>setCompress(true)</code></a> enables compression for eligible ordinary static resources with <code>text/*</code> or <code>application/*</code> MIME types. Achieve supports gzip and deflate. The experimental development candidate also supports Zstandard with <a href="config.htm#setZstd"><code>setZstd(true)</code></a>. Brotli is unsupported; media-streaming resources are not compressed.</p>
+<p><a href="config.htm#setCompress"><code>setCompress(true)</code></a> enables compression for eligible ordinary static resources with <code>text/*</code> or <code>application/*</code> MIME types. Achieve supports gzip and deflate. Achieve 3.2.0 also optionally supports experimental Zstandard with <a href="config.htm#setZstd"><code>setZstd(true)</code></a>. Brotli is unsupported; media-streaming resources are not compressed.</p>
 
 <p><code>Accept-Encoding</code> determines representation selection. Achieve normally permits the identity representation unless the request excludes it, and sends <code>Vary: Accept-Encoding</code> where negotiation applies. If no acceptable representation is available, Achieve returns <code>406 Not Acceptable</code>.</p>
 
-<p>Achieve generates and maintains compressed representations in <code>.compression-cache</code> beneath the application space. Artifact generation requires filesystem write access. The first request may receive the identity representation while a compressed representation is generated; later requests can use the generated artifact.</p>
+<p>Achieve generates and maintains compressed representations in <code>.compression-cache</code> beneath the application space. Artifact generation requires filesystem write access. The first request may receive the identity representation while a compressed representation is generated; later requests can use the generated artifact. Zstandard uses the same cache lifecycle with a separate <code>.zst</code> artifact. If no acceptable representation is available while an artifact is generated and identity is excluded, the response is <code>406</code>.</p>
 
 <p>The compression cache is internal. Direct HTTP access to its directory and contents is forbidden, including access through exact or subtree route mappings. Achieve's compression machinery continues to use the artifacts internally.</p>
 

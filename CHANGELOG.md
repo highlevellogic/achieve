@@ -1,5 +1,14 @@
 # Changelog
 
+## Achieve 3.2.0
+
+- Add experimental native Zstandard HTTP content encoding for eligible static
+  resources, independently enabled by `setZstd(true)` and disabled by default.
+- Generate `.zst` cache artifacts with the explicit 8 MiB window limit required
+  by RFC 9659, retaining gzip and deflate behavior and existing cache safeguards.
+- Add Zstandard regression coverage across HTTP, HTTPS, h2c and secure HTTP/2.
+- Minimum Node.js version remains 24; no runtime dependencies were added.
+
 ## Achieve 3.1.10
 
 - Update the HTTP/2 verifiers to recognize either an empty 205 response or a
