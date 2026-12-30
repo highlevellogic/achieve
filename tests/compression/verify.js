@@ -1,6 +1,9 @@
 const childProcess = require("node:child_process");
 const fs = require("node:fs");
 const http = require("node:http");
+const https = require("node:https");
+const http2 = require("node:http2");
+const assert = require("node:assert/strict");
 const os = require("node:os");
 const path = require("node:path");
 const zlib = require("node:zlib");
@@ -12,6 +15,7 @@ let fixture;
 let messages = [];
 let consoleOutput = [];
 let consoleErrors = [];
+let transport = "http";
 
 function check(name,condition,detail) {
     console.log((condition ? "PASS" : "FAIL") + " " + name +
@@ -32,7 +36,24 @@ function request(port,resource,encoding,headers={},method="GET") {
     return new Promise((resolve,reject) => {
         let requestHeaders=Object.assign({},headers);
         if (encoding !== undefined) requestHeaders["Accept-Encoding"]=encoding;
-        let req = http.request({
+        if (transport === "h2c" || transport === "h2s") {
+            const client=http2.connect((transport === "h2s" ? "https" : "http")+"://localhost:"+port,
+                {rejectUnauthorized:false}); // Only the repository's controlled test certificate.
+            let responseHeaders, chunks=[];
+            const req=client.request({":method":method,":path":resource,
+                ...Object.fromEntries(Object.entries(requestHeaders).map(([k,v])=>[k.toLowerCase(),v]))});
+            function fail(err) { client.destroy(); reject(err); }
+            client.on("error",fail);
+            req.on("error",fail);
+            req.setTimeout(5000,()=>fail(new Error("Compression request timed out")));
+            req.on("response",h=>responseHeaders=h);
+            req.on("data",chunk=>chunks.push(chunk));
+            req.on("end",()=>{client.close();resolve({status:responseHeaders[":status"],headers:responseHeaders,body:Buffer.concat(chunks)});});
+            req.end();
+            return;
+        }
+        let req = (transport === "https" ? https : http).request({
+            rejectUnauthorized:false, // Only the repository's controlled test certificate.
             port:port,
             path:resource,
             method:method,
@@ -104,11 +125,14 @@ function unlinkIfExists(target) {
     if (fs.existsSync(target)) fs.unlinkSync(target);
 }
 
-async function startFixture(port=19032) {
+async function startFixture(port=19032,zstd=false,legacy=true) {
     fixture=childProcess.fork(path.join(__dirname,"fixture.js"),[],{
         cwd:path.join(__dirname,"..",".."),
         env:Object.assign({},process.env,{
             ACHIEVE_COMPRESSION_PORT:String(port),
+            ACHIEVE_COMPRESSION_PROTOCOL:transport,
+            ACHIEVE_COMPRESSION_ZSTD:String(zstd),
+            ACHIEVE_COMPRESSION_LEGACY:String(legacy),
             ACHIEVE_COMPRESSION_APP:applicationPath,
             ACHIEVE_COMPRESSION_LOG_PATH:path.join(applicationPath,"logs")
         }),
@@ -143,7 +167,7 @@ async function waitForRename(artifactPath,error,description) {
 
 // Independent workers share the same application and cache. Hold each private
 // pipeline until all workers have opened their own temporary output.
-async function verifySharedPublication(port,artifactPath,expected) {
+async function verifySharedPublication(port,artifactPath,expected,coding="gzip") {
     const first=fixture;
     const firstMessages=messages;
     const firstOutput=consoleOutput;
@@ -155,17 +179,17 @@ async function verifySharedPublication(port,artifactPath,expected) {
     try {
         await command("hold");
         messages=[]; consoleOutput=[]; consoleErrors=[];
-        try { await startFixture(port+1); } finally {
+        try { await startFixture(port+1,coding === "zstd"); } finally {
             if (fixture !== first) {
                 second=fixture; secondMessages=messages; secondOutput=consoleOutput; secondErrors=consoleErrors;
             }
         }
         await command("hold");
-        const responses=await Promise.all([request(port,"/static/resource.txt","gzip"),request(port+1,"/static/resource.txt","gzip")]);
+        const responses=await Promise.all([request(port,"/static/resource.txt",coding),request(port+1,"/static/resource.txt",coding)]);
         check("shared-cache cold responses are exact identity",responses.every(r=>r.status === 200 && !r.headers["content-encoding"] && r.body.equals(expected)));
         for (const [child,queue,output,errors] of [[first,firstMessages,firstOutput,firstErrors],[second,secondMessages,secondOutput,secondErrors]]) {
             select(child,queue,output,errors);
-            await waitForMessage(m=>m.event === "pipeline-start" && m.encoding === "gzip","shared-cache pipeline start");
+            await waitForMessage(m=>m.event === "pipeline-start" && m.encoding === coding,"shared-cache pipeline start");
         }
         const cache=path.dirname(artifactPath);
         const deadline=Date.now()+5000;
@@ -182,9 +206,9 @@ async function verifySharedPublication(port,artifactPath,expected) {
             const published=await waitForMessage(m=>m.event === "rename" && m.path === artifactPath,"shared-cache publication");
             check("worker published complete artifact "+child.pid,!published.error);
         }
-        check("shared-cache final artifact exact",zlib.gunzipSync(fs.readFileSync(artifactPath)).equals(expected));
-        const hits=await Promise.all(Array.from({length:20},(_,i)=>request(port+i%2,"/static/resource.txt","gzip")));
-        check("both workers reuse complete shared artifact",hits.every(r=>r.status === 200 && r.headers["content-encoding"] === "gzip" && Number(r.headers["content-length"]) === r.body.length && zlib.gunzipSync(r.body).equals(expected)));
+        check("shared-cache final artifact exact",(coding === "zstd" ? zlib.zstdDecompressSync : zlib.gunzipSync)(fs.readFileSync(artifactPath)).equals(expected));
+        const hits=await Promise.all(Array.from({length:20},(_,i)=>request(port+i%2,"/static/resource.txt",coding)));
+        check("both workers reuse complete shared artifact",hits.every(r=>r.status === 200 && r.headers["content-encoding"] === coding && Number(r.headers["content-length"]) === r.body.length && (coding === "zstd" ? zlib.zstdDecompressSync : zlib.gunzipSync)(r.body).equals(expected)));
         check("shared-cache publication leaves no temporary files",tempFiles(cache).length === 0);
     } finally {
         if (second) { select(second,secondMessages,secondOutput,secondErrors); await stopFixture(); }
@@ -661,9 +685,156 @@ async function run() {
     check("source tree remains free of compressed siblings",!fs.existsSync(sourcePath+".gz") && !fs.existsSync(sourcePath+".zl"));
 }
 
+// RFC 8878 frame header and block boundaries, independently of the Node decoder.
+function zstdWindows(bytes) {
+    let offset=0;
+    const windows=[];
+    while (offset<bytes.length) {
+        assert.equal(bytes.readUInt32LE(offset),0xfd2fb528);
+        offset+=4;
+        const descriptor=bytes[offset++], single=Boolean(descriptor&32);
+        const contentSizeBytes=[single ? 1 : 0,2,4,8][descriptor>>6];
+        let window;
+        if (!single) {
+            const wd=bytes[offset++], base=2**(10+(wd>>3));
+            window=base+base/8*(wd&7);
+        }
+        offset+=[0,1,2,4][descriptor&3];
+        if (single) {
+            let size=0n;
+            for (let i=0;i<contentSizeBytes;i++) size+=BigInt(bytes[offset+i])<<BigInt(8*i);
+            window=Number(size+(contentSizeBytes===2 ? 256n : 0n));
+        }
+        offset+=contentSizeBytes;
+        windows.push(window);
+        let last=false;
+        while (!last) {
+            const block=bytes.readUIntLE(offset,3), type=(block>>1)&3;
+            assert.notEqual(type,3);
+            last=Boolean(block&1);
+            offset+=3+(type===1 ? 1 : block>>3);
+            assert.ok(offset<=bytes.length);
+        }
+        if (descriptor&4) offset+=4;
+    }
+    assert.equal(offset,bytes.length);
+    assert.ok(windows.length>0);
+    return windows;
+}
+
+async function verifyZstd() {
+    const maxWindow=8*1024*1024;
+    const original=Buffer.alloc(10*1024*1024,65);
+    // Streaming negative control with 16 MiB window, using a distinct source >16 MiB.
+    const {Readable}=require("node:stream");
+    const oversized=Buffer.alloc(17*1024*1024,66);
+    const encoder=zlib.createZstdCompress({params:{[zlib.constants.ZSTD_c_windowLog]:24}});
+    const chunks=[];
+    const collecting=(async()=>{for await (const chunk of encoder) chunks.push(chunk);})();
+    Readable.from([oversized]).pipe(encoder);
+    await collecting;
+    const negative=Buffer.concat(chunks);
+    check("RFC 8878 parser detects oversized negative control",zstdWindows(negative).some(w=>w>maxWindow));
+    for (const [index,protocol] of ["http","https","h2c","h2s"].entries()) {
+        transport=protocol;
+        messages=[]; consoleOutput=[]; consoleErrors=[];
+        applicationPath=fs.mkdtempSync(path.join(os.tmpdir(),"achieve-zstd-"));
+        const port=19040+index*2;
+        const source=path.join(applicationPath,"static","resource.txt");
+        const artifact=path.join(applicationPath,".compression-cache","static","resource.txt.zst");
+        fs.mkdirSync(path.dirname(source),{recursive:true});
+        fs.writeFileSync(source,original);
+        const get=(encoding,headers={},method="GET")=>request(port,"/static/resource.txt",encoding,headers,method);
+        const identity=r=>r.status===200 && !r.headers["content-encoding"] && r.body.equals(original);
+        const coded=r=>r.status===200 && r.headers["content-encoding"]==="zstd" &&
+            Number(r.headers["content-length"])===r.body.length && r.headers.vary==="Accept-Encoding" &&
+            zlib.zstdDecompressSync(r.body).equals(original) && zstdWindows(r.body).every(w=>w<=maxWindow);
+        try {
+            await startFixture(port);
+            check(protocol+" default disabled",identity(await get("zstd")) && !fs.existsSync(artifact));
+            check(protocol+" disabled zstd and identity forbidden",(await get("zstd,identity;q=0")).status===406);
+            await stopFixture();
+            messages=[];
+            await startFixture(port,true,false);
+            const plain=await get("gzip");
+            check(protocol+" zstd independent of gzip/deflate",identity(plain));
+            await command("hold");
+            const cold=await Promise.all(Array.from({length:6},()=>get("zstd")));
+            check(protocol+" concurrent cold identity",cold.every(identity));
+            const started=await waitForMessage(m=>m.event==="pipeline-start" && m.encoding==="zstd","zstd pipeline");
+            check(protocol+" descriptor and one job",started.sourceHasDescriptor && (await state()).zstd===1);
+            check(protocol+" cold identity exclusion",(await get("zstd,identity;q=0")).status===406);
+            await command("release");
+            await waitForRename(artifact,false,"zstd publication");
+            const warm=await get("ZsTd");
+            check(protocol+" warm exact frame and RFC window",coded(warm) && warm.headers.etag.endsWith('-z"') && zstdWindows(warm.body).includes(maxWindow));
+            check(protocol+" warm cache reuse",coded(await get("zstd")) && (await state()).zstd===1);
+            check(protocol+" distinct identity validator",plain.headers.etag!==warm.headers.etag);
+            const head=await get("zstd",{},"HEAD");
+            check(protocol+" HEAD representation metadata",head.status===200 && head.body.length===0 && head.headers.etag===warm.headers.etag && head.headers["content-length"]===warm.headers["content-length"] && head.headers["content-encoding"]==="zstd" && head.headers.vary==="Accept-Encoding");
+            const matching=await get("zstd",{"if-none-match":warm.headers.etag});
+            check(protocol+" 304 metadata",matching.status===304 && matching.body.length===0 && matching.headers.vary==="Accept-Encoding" && matching.headers.etag===warm.headers.etag);
+            check(protocol+" cross-representation precondition",(await get("zstd",{"if-match":plain.headers.etag})).status===412);
+            check(protocol+" wildcard",coded(await get("*")));
+            check(protocol+" explicit exclusion overrides wildcard",identity(await get("*,zstd;q=0")));
+            check(protocol+" implicit identity quality",identity(await get("zstd;q=0.5")));
+            await command("zstd-off");
+            check(protocol+" explicit disable ignores cached artifact",identity(await get("zstd")));
+            await command("zstd-invalid");
+            check(protocol+" invalid configuration leaves feature disabled",identity(await get("zstd")));
+            await command("zstd-unavailable");
+            check(protocol+" unavailable API leaves feature disabled",identity(await get("zstd")));
+            await command("zstd-on");
+            check(protocol+" explicit re-enable reuses artifact",coded(await get("zstd")));
+            await stopFixture();
+            messages=[];
+            await startFixture(port,true,true);
+            for (const [coding,extension,compressor] of [["gzip",".gz",zlib.gzipSync],["deflate",".zl",zlib.deflateSync]]) {
+                const target=artifact.slice(0,-4)+extension;
+                fs.writeFileSync(target,compressor(original));
+                setCurrent(target);
+            }
+            check(protocol+" equal quality prefers zstd",coded(await get("gzip,deflate,zstd")));
+            check(protocol+" higher gzip quality wins",(await get("gzip,zstd;q=0.5")).headers["content-encoding"]==="gzip");
+            check(protocol+" gzip still preferred to deflate",(await get("gzip,deflate,zstd;q=0")).headers["content-encoding"]==="gzip");
+            check(protocol+" higher deflate quality wins",(await get("gzip;q=0.8,deflate,zstd;q=0.7")).headers["content-encoding"]==="deflate");
+            check(protocol+" explicit zstd over zero wildcard",coded(await get("*;q=0,zstd")));
+            check(protocol+" all excluded",(await get("*;q=0")).status===406);
+            fs.unlinkSync(artifact);
+            await command("fail-write");
+            check(protocol+" write failure identity fallback",identity(await get("zstd")));
+            await waitForMessage(m=>m.event==="temp-cleanup","zstd write cleanup");
+            check(protocol+" failed artifact absent",!fs.existsSync(artifact) && tempFiles(path.dirname(artifact)).length===0);
+            check(protocol+" retry identity",identity(await get("zstd")));
+            await waitForRename(artifact,false,"zstd retry publication");
+            check(protocol+" retry exact representation",coded(await get("zstd")));
+            fs.unlinkSync(artifact);
+            await command("fail-rename");
+            check(protocol+" publication failure identity fallback",identity(await get("zstd")));
+            await waitForRename(artifact,true,"zstd publication failure");
+            await waitForMessage(m=>m.event==="temp-cleanup","zstd publication cleanup");
+            check(protocol+" publication failure leaves no artifact or temp",!fs.existsSync(artifact) && tempFiles(path.dirname(artifact)).length===0);
+            check(protocol+" publication retry identity",identity(await get("zstd")));
+            await waitForRename(artifact,false,"zstd publication retry");
+            check(protocol+" publication retry exact representation",coded(await get("zstd")));
+            fs.unlinkSync(artifact);
+            messages.length=0;
+            await verifySharedPublication(port,artifact,original,"zstd");
+            check(protocol+" shared artifact RFC window",zstdWindows(fs.readFileSync(artifact)).every(w=>w<=maxWindow));
+        } finally {
+            await stopFixture();
+            fs.rmSync(applicationPath,{recursive:true,force:true});
+            applicationPath=undefined;
+        }
+    }
+}
 (async function () {
     try {
         await run();
+        await stopFixture();
+        fs.rmSync(applicationPath,{recursive:true,force:true});
+        applicationPath=undefined;
+        await verifyZstd();
     } finally {
         await stopFixture();
         if (applicationPath) fs.rmSync(applicationPath,{recursive:true,force:true});

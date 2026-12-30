@@ -18,6 +18,7 @@ let https;
 let http2;
 let zlib;
 let streamPipeline;
+let zstdEnabled = false;
 let compressionJobs = new Set();
 let compressionTempSequence = 0;
 // const avmine = require("./avmine");
@@ -451,6 +452,22 @@ exports.setCompress = function (on) {
   } else {
     serverError("ERROR: setCompress(true) requires a boolean argument. (default: false)");
   }
+};
+exports.setZstd = function (on) {
+  if (typeof on !== "boolean") {
+    serverError("ERROR: setZstd(true) requires a boolean argument. (default: false)");
+    return;
+  }
+  if (on) {
+    zlib = require('node:zlib');
+    if (typeof zlib.createZstdCompress !== "function" ||
+        typeof zlib.constants.ZSTD_c_windowLog !== "number") {
+      serverError("ERROR: Native Zstandard compression is unavailable.");
+      return;
+    }
+    streamPipeline = require('node:stream').pipeline;
+  }
+  zstdEnabled=on;
 };
 exports.setNodeEnv = function (env) {
   process.env.NODE_ENV=env;
@@ -1390,7 +1407,8 @@ function attachStartupLogging(server,protocol,port) {
     startupDisplay("CONFIG","Mode: " + mode);
     startupDisplay("CONFIG","Node environment: " + process.env.NODE_ENV);
     startupDisplay("CONFIG","Browser caching: " + (bCaching ? "on" : "off"));
-    startupDisplay("CONFIG","Static compression: " + (compress ? "on" : "off"));
+    startupDisplay("CONFIG","Static compression: " + ((compress || zstdEnabled) ? "on" : "off"));
+    if (zstdEnabled) startupDisplay("CONFIG","Experimental Zstandard compression: on");
     startupDisplay("CONFIG","Buffered input limit: " + bufferedInputLimit + " bytes");
     startupDisplay("CONFIG","Server logging: " + (logging.server ? "on" : "off"));
     startupDisplay("CONFIG","Access logging: " + (logging.access ? "on" : "off"));
@@ -1951,7 +1969,7 @@ function checkPath (basePath,relativePath,directoryForm) {
 
   let suffix=path.extname(fullPath).substring(1);
   if (
-    !compress &&
+    !compress && !zstdEnabled &&
     !directoryForm &&
     suffix.length !== 0 &&
     !servletModuleType(fullPath) &&
@@ -2126,7 +2144,7 @@ function setFileInfo (req, res, basePath, requestUrl) {
    if (serveFile) {
 
      // For compression
-     if (compress && (contentType.indexOf("text") == 0 || contentType.indexOf("application") == 0)) {
+     if ((compress || zstdEnabled) && (contentType.indexOf("text") == 0 || contentType.indexOf("application") == 0)) {
        res.setHeader("Vary","Accept-Encoding");
        let enc = getEncoding(req);
         let schedule = true;
@@ -2139,7 +2157,7 @@ function setFileInfo (req, res, basePath, requestUrl) {
             fileDescriptor=artifact.descriptor;
             representationStats=artifact.stats;
             res.setHeader("Content-Encoding",candidate.contentEncoding);
-            etagCoding = candidate.contentEncoding == "gzip" ? "g" : "d";
+            etagCoding = candidate.contentEncoding[0];
             break;
           }
         }
@@ -2149,7 +2167,7 @@ function setFileInfo (req, res, basePath, requestUrl) {
     if (!notAcceptable && (serveFile || audioVisual)) {
       let representationPath=(resolution && resolution.physicalPath) || path.join(thisBasePath,currentPath);
       function openRepresentation() {
-        fileDescriptor=fs.openSync(representationPath,compress ? fs.constants.O_RDONLY | fs.constants.O_NONBLOCK : "r");
+        fileDescriptor=fs.openSync(representationPath,(compress || zstdEnabled) ? fs.constants.O_RDONLY | fs.constants.O_NONBLOCK : "r");
         representationStats=fs.fstatSync(fileDescriptor);
         if (!representationStats.isFile()) {
           let err=new Error("Selected representation is not a regular file.");
@@ -2217,6 +2235,13 @@ function validCompressionParent (candidate) {
   }
 }
 
+function createCompressor (ext) {
+  if (ext === ".zst") {
+    // RFC 9659: HTTP Zstandard frames must not require more than 8 MiB.
+    return zlib.createZstdCompress({params:{[zlib.constants.ZSTD_c_windowLog]:23}});
+  }
+  return ext === ".gz" ? zlib.createGzip() : zlib.createDeflate();
+}
 function scheduleCompressedArtifact (sourcePath,artifactPath,ext,sourceStats) {
   if (compressionJobs.has(artifactPath)) return;
   const parent=path.dirname(artifactPath);
@@ -2261,9 +2286,7 @@ function scheduleCompressedArtifact (sourcePath,artifactPath,ext,sourceStats) {
         clearJob();
         return;
       }
-      let compressor = ext == ".gz"
-        ? zlib.createGzip()
-        : zlib.createDeflate();
+      let compressor = createCompressor(ext);
       sourceStream=fs.createReadStream(physicalSource,{fd:sourceDescriptor,autoClose:true});
       sourceDescriptor=undefined; // The stream now owns the descriptor.
       outputStream=fs.createWriteStream(tempPath,{flags:"wx"});
@@ -2365,6 +2388,7 @@ function getEncoding (req) {
       }
       if (
         coding == "gzip" ||
+        (zstdEnabled && coding == "zstd") ||
         coding == "deflate" ||
         coding == "identity" ||
         coding == "*"
@@ -2380,10 +2404,13 @@ function getEncoding (req) {
   let identityQuality=qualities.identity === undefined
     ? (qualities["*"] === 0 ? 0 : 1000)
     : qualities.identity;
+  let zstdQuality=qualities.zstd === undefined ? qualities["*"] : qualities.zstd;
   let candidates=[];
-  if (gzipQuality > 0) candidates.push({contentEncoding:"gzip",ext:".gz",quality:gzipQuality});
-  if (deflateQuality > 0) candidates.push({contentEncoding:"deflate",ext:".zl",quality:deflateQuality});
-  if (candidates.length == 2 && candidates[1].quality > candidates[0].quality) candidates.reverse();
+  if (zstdEnabled && zstdQuality > 0) candidates.push({contentEncoding:"zstd",ext:".zst",quality:zstdQuality});
+  if (compress && gzipQuality > 0) candidates.push({contentEncoding:"gzip",ext:".gz",quality:gzipQuality});
+  if (compress && deflateQuality > 0) candidates.push({contentEncoding:"deflate",ext:".zl",quality:deflateQuality});
+  // Stable sorting preserves zstd, gzip, deflate preference on equal quality.
+  candidates.sort((a,b) => b.quality-a.quality);
   return {candidates:candidates,identityQuality:identityQuality};
 }
 function nodeVersion () {
