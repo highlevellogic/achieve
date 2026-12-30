@@ -16,6 +16,7 @@ let messages = [];
 let consoleOutput = [];
 let consoleErrors = [];
 let transport = "http";
+const testCertificate = fs.readFileSync(path.join(__dirname,"../logging/test-cert.pem"));
 
 function check(name,condition,detail) {
     console.log((condition ? "PASS" : "FAIL") + " " + name +
@@ -38,7 +39,7 @@ function request(port,resource,encoding,headers={},method="GET") {
         if (encoding !== undefined) requestHeaders["Accept-Encoding"]=encoding;
         if (transport === "h2c" || transport === "h2s") {
             const client=http2.connect((transport === "h2s" ? "https" : "http")+"://localhost:"+port,
-                {rejectUnauthorized:false}); // Only the repository's controlled test certificate.
+                transport === "h2s" ? {ca:testCertificate} : {});
             let responseHeaders, chunks=[];
             const req=client.request({":method":method,":path":resource,
                 ...Object.fromEntries(Object.entries(requestHeaders).map(([k,v])=>[k.toLowerCase(),v]))});
@@ -53,7 +54,7 @@ function request(port,resource,encoding,headers={},method="GET") {
             return;
         }
         let req = (transport === "https" ? https : http).request({
-            rejectUnauthorized:false, // Only the repository's controlled test certificate.
+            ca:testCertificate,
             port:port,
             path:resource,
             method:method,
@@ -201,11 +202,22 @@ async function verifySharedPublication(port,artifactPath,expected,coding="gzip")
             select(child,queue,output,errors);
             await command("release");
         }
+        let successfulPublications=0;
         for (const [child,queue,output,errors] of [[first,firstMessages,firstOutput,firstErrors],[second,secondMessages,secondOutput,secondErrors]]) {
             select(child,queue,output,errors);
             const published=await waitForMessage(m=>m.event === "rename" && m.path === artifactPath,"shared-cache publication");
-            check("worker published complete artifact "+child.pid,!published.error);
+            if (!published.error) successfulPublications++;
+            // Windows can deny replacement of an existing open destination. The losing
+            // worker must release its private temporary file, and the winner must publish.
+            const competingPublication=process.platform === "win32" && published.code === "EPERM" &&
+                published.syscall === "rename" && published.destination === artifactPath;
+            check("worker publication or Windows replacement contention "+child.pid,!published.error || competingPublication,published.message);
+            if (published.error) {
+                const cleanup=await waitForMessage(m=>m.event === "temp-cleanup" && m.path.includes(".tmp-"+child.pid+"-"),"shared-cache losing worker cleanup");
+                check("losing worker removed its temporary artifact",!cleanup.error);
+            }
         }
+        check("at least one worker successfully published",successfulPublications > 0);
         check("shared-cache final artifact exact",(coding === "zstd" ? zlib.zstdDecompressSync : zlib.gunzipSync)(fs.readFileSync(artifactPath)).equals(expected));
         const hits=await Promise.all(Array.from({length:20},(_,i)=>request(port+i%2,"/static/resource.txt",coding)));
         check("both workers reuse complete shared artifact",hits.every(r=>r.status === 200 && r.headers["content-encoding"] === coding && Number(r.headers["content-length"]) === r.body.length && (coding === "zstd" ? zlib.zstdDecompressSync : zlib.gunzipSync)(r.body).equals(expected)));

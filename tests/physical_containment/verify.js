@@ -46,9 +46,9 @@ function makeLink(name,target,type) {
     }
 }
 
-function request(requestPath,method="GET") {
+function request(requestPath,method="GET",encoding="identity") {
     return new Promise(function (resolve,reject) {
-        const req=http.request({host:"127.0.0.1",port,path:requestPath,method},function (res) {
+        const req=http.request({host:"127.0.0.1",port,path:requestPath,method,headers:{"Accept-Encoding":encoding}},function (res) {
             const chunks=[];
             res.on("data",chunk => chunks.push(chunk));
             res.on("end",function () {
@@ -60,12 +60,14 @@ function request(requestPath,method="GET") {
     });
 }
 
-function start() {
+function start(legacy,zstd) {
     return new Promise(function (resolve,reject) {
         child=childProcess.fork(path.join(__dirname,"fixture.js"),[],{
             silent:true,
             env:Object.assign({},process.env,{
                 ACHIEVE_CONTAINMENT_APP:applicationPath,
+                ACHIEVE_CONTAINMENT_LEGACY:String(legacy),
+                ACHIEVE_CONTAINMENT_ZSTD:String(zstd),
                 ACHIEVE_CONTAINMENT_PORT:String(port)
             })
         });
@@ -248,12 +250,21 @@ async function fileLinkChecks(created) {
         ]
     };
 
-    await start();
-    if (directoryLinks.outside && directoryLinks.outsideDefaultStatic && directoryLinks.outsideDefaultServlet) {
-        await outsideDirectoryChecks();
+    for (const [legacy,zstd] of [[false,false],[true,false],[false,true],[true,true]]) {
+        console.log("Containment configuration: legacy="+legacy+", zstd="+zstd);
+        await start(legacy,zstd);
+        try {
+            if (directoryLinks.outside && directoryLinks.outsideDefaultStatic && directoryLinks.outsideDefaultServlet) {
+                await outsideDirectoryChecks();
+                rejected("outside static with compression negotiation",await request("/outside-tree/outside-static.txt","GET","gzip,deflate,zstd"),"OUTSIDE_STATIC");
+            }
+            if (directoryLinks.inside) await insideDirectoryChecks();
+            await fileLinkChecks(fileLinks);
+            for (const sourceAlias of fileLinks.insideSourceAliases) {
+                if (sourceAlias.created) rejected("protected alias with compression negotiation",await request("/"+sourceAlias.alias,"GET","gzip,deflate,zstd"),sourceAlias.secret);
+            }
+        } finally { await stop(); }
     }
-    if (directoryLinks.inside) await insideDirectoryChecks();
-    await fileLinkChecks(fileLinks);
 })().catch(function (error) {
     failures++;
     console.error(error.stack || error);

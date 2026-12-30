@@ -38,9 +38,10 @@ function waitForReady(child) {
 }
 
 function stop(child) {
-    return new Promise(function (resolve) {
-        if (child.exitCode !== null) return resolve();
-        child.once("exit",resolve);
+    return new Promise(function (resolve,reject) {
+        if (child.exitCode !== null) return child.exitCode === 0 ? resolve() : reject(new Error("Fixture exit: "+child.exitCode));
+        const timer=setTimeout(() => { child.kill(); },5000);
+        child.once("close",(code,signal) => { clearTimeout(timer); if (code === 0) resolve(); else reject(new Error("Fixture exit: "+(signal || code))); });
         child.send({command:"stop"});
     });
 }
@@ -63,19 +64,18 @@ function stop(child) {
         await waitForReady(child);
 
         let response=await request({},"x=legacy&value=one%20two");
-        await new Promise(resolve => setTimeout(resolve,25));
         assert.strictEqual(response.status,200);
         assert.deepStrictEqual(JSON.parse(response.body),{x:"legacy",value:"one two"});
 
         response=await request({"Content-Type":"application/x-www-form-urlencoded"},"x=form");
-        await new Promise(resolve => setTimeout(resolve,25));
         assert.strictEqual(response.status,200);
         assert.deepStrictEqual(JSON.parse(response.body),{x:"form"});
 
         response=await request({"Content-Type":"application/json"},JSON.stringify({x:"json"}));
-        await new Promise(resolve => setTimeout(resolve,25));
         assert.strictEqual(response.status,200);
         assert.deepStrictEqual(JSON.parse(response.body),{x:"json"});
+        // Natural process exit waits for queued asynchronous file writes.
+        await stop(child);
         const serverDir=path.join(temporaryPath,"server");
         const log=fs.readFileSync(path.join(serverDir,fs.readdirSync(serverDir)[0]),"utf8");
         assert.strictEqual(log.split(warning).length-1,1,"Missing Content-Type warning was not logged exactly once.");
@@ -84,8 +84,7 @@ function stop(child) {
 
         console.log("All POST Content-Type warning verification tests passed.");
     } finally {
-        await stop(child);
-        fs.rmSync(temporaryPath,{recursive:true,force:true});
+        try { await stop(child); } finally { fs.rmSync(temporaryPath,{recursive:true,force:true}); }
     }
 }()).catch(function (err) {
     console.error(err);

@@ -118,7 +118,7 @@ fs.rename = function (oldPath,newPath,callback) {
     realRename.call(fs,oldPath,newPath,function (err) {
         callback(err);
         setImmediate(function () {
-            send({event: "rename", path: newPath, error: Boolean(err)});
+            send({event: "rename", path: newPath, error: Boolean(err), code: err?.code, syscall: err?.syscall, destination: err?.dest, message: err?.message});
         });
     });
 };
